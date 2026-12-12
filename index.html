@@ -7,6 +7,9 @@
   <title>StudyOS</title>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#06347c">
+  <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     :root {
       --frame: #8fd3dc;
@@ -1398,7 +1401,7 @@
     const isDate = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
     const str = (x, n = 500) => String(x ?? '').slice(0, n);
     const num = (x, a, b, d) => Number.isFinite(+x) ? Math.min(b, Math.max(a, +x)) : d;
-    const sid = x => Math.floor(num(x, 0, 6, 0));
+    const sid = x => Math.floor(num(x, 0, 39, 0));
     /* every stored or imported value passes through here */
     function clean(o) {
       const s = fresh(); if (!o || !Array.isArray(o.subs)) return s;
@@ -1840,6 +1843,8 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     let seen = today(); document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== seen) { seen = today(); render() } });
     render();
   </script>
+  <script src="pwa.js"></script>
+  <script src="studyos-subjects.js"></script>
 </body>
 
 </html>

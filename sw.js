@@ -1,0 +1,25 @@
+/* StudyOS offline support: network first, so updates show up; cache when offline. */
+const CACHE = 'studyos-v1';
+const FILES = ['./', 'index.html', 'studyos-subjects.js', 'studyos-cloud.js', 'pwa.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CDN = ['https://www.gstatic.com/firebasejs/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(FILES.map(f => c.add(f)))).then(() => self.skipWaiting()));
+});
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys()
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('studyos-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+self.addEventListener('fetch', e => {
+  const { request } = e, url = new URL(request.url);
+  // Sign-in and Firestore requests are never cached
+  if (request.method !== 'GET' || (url.origin !== location.origin && !CDN.some(p => request.url.startsWith(p)))) return;
+  e.respondWith(fetch(request).then(res => {
+    if (res.ok || res.type === 'opaque') {
+      const copy = res.clone();
+      e.waitUntil(caches.open(CACHE).then(c => c.put(request, copy)));
+    }
+    return res;
+  }).catch(async () => (await caches.match(request)) || Response.error()));
+});
