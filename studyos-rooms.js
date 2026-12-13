@@ -2,7 +2,8 @@
 (() => {
   const CODE = /^[A-Z2-9]{8}$/, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const CDN = 'https://www.gstatic.com/firebasejs/13.5.0/firebase-';
-  let fs, db, me = null, loading, room = null, members = [], subs = [], watching = null, sent = '', timer;
+  let fs, db, me = null, loading, room = null, members = [], subs = [], watching = null, sent = {}, timer, adding = false, known = false;
+  const MAX_ROOMS = 2, names = JSON.parse(localStorage.getItem('studyos_room_names') || '{}');
 
   const link = new URLSearchParams(location.search).get('room');
   if (link && CODE.test(link.toUpperCase())) {
@@ -11,7 +12,12 @@
   }
 
   const baseClean = window.clean;
-  window.clean = o => { const s = baseClean(o); if (CODE.test(o?.room)) s.room = o.room; return s; };
+  window.clean = o => {
+    const s = baseClean(o), list = Array.isArray(o?.rooms) ? o.rooms : [o?.room];
+    const rooms = [...new Set(list.filter(c => CODE.test(c)))].slice(0, MAX_ROOMS);
+    if (rooms.length) { s.rooms = rooms; s.room = rooms.includes(o.room) ? o.room : rooms[0]; }
+    return s;
+  };
 
   // The week starts on Saturday (UTC), so every member shares the same reset
   const week = () => { const d = new Date(); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 1) % 7); return d.toISOString().slice(0, 10); };
@@ -24,55 +30,82 @@
   function load() {
     return loading ||= Promise.all([import(CDN + 'app.js'), import(CDN + 'auth.js'), import(CDN + 'firestore.js')]).then(([a, au, f]) => {
       fs = f; db = f.getFirestore(a.getApp());
-      au.onAuthStateChanged(au.getAuth(a.getApp()), u => { me = u; if (!u) stop(); redraw(); });
+      au.onAuthStateChanged(au.getAuth(a.getApp()), u => { me = u; known = true; if (!u) stop(); redraw(); });
     }).catch(e => { loading = null; fail(e); });
   }
-  function stop() { subs.forEach(f => f()); subs = []; watching = room = null; members = []; sent = ''; }
+  function stop() { subs.forEach(f => f()); subs = []; watching = room = null; members = []; sent = {}; }
   function watch() {
     stop(); watching = S.room;
     subs = [
-      fs.onSnapshot(roomRef(watching), d => { room = d.data() || null; redraw(); }, fail),
+      fs.onSnapshot(roomRef(watching), d => {
+        room = d.data() || null;
+        if (room) { names[d.id] = room.name; localStorage.setItem('studyos_room_names', JSON.stringify(names)); }
+        redraw();
+      }, fail),
       fs.onSnapshot(fs.collection(db, 'rooms', watching, 'members'), q => { members = q.docs.map(d => ({ id: d.id, ...d.data() })); redraw(); }, fail)
     ];
     publish();
   }
   async function publish(name) {
-    if (!me || !S.room) return;
-    const nick = name || members.find(m => m.id === me.uid)?.name || localStorage.getItem('studyos_nick');
-    const key = [S.room, me.uid, week(), myMinutes(), nick].join();
-    if (!nick || key === sent) return;
-    await fs.setDoc(memberRef(S.room), { name: nick, week: week(), minutes: myMinutes(), at: fs.serverTimestamp() });
-    sent = key;
+    if (!me) return;
+    for (const code of S.rooms || []) {
+      const nick = name || (code === watching && members.find(m => m.id === me.uid)?.name) || localStorage.getItem('studyos_nick');
+      const key = [me.uid, week(), myMinutes(), nick].join();
+      if (!nick || key === sent[code]) continue;
+      await fs.setDoc(memberRef(code), { name: nick, week: week(), minutes: myMinutes(), at: fs.serverTimestamp() });
+      sent[code] = key;
+    }
   }
   async function enter(code, name) {
+    const before = { room: S.room, rooms: S.rooms || [] };
     localStorage.setItem('studyos_nick', name);
-    S.room = code;
-    await publish(name);
+    S.rooms = [...new Set([...before.rooms, code])]; S.room = code;
+    try { await publish(name); } catch (e) { Object.assign(S, before); throw e; }
     localStorage.removeItem('studyos_invite');
-    commit();
+    adding = false; commit();
   }
+  const left = () => { const s = Math.max(0, Math.ceil((room.endsAt - Date.now()) / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+  setInterval(() => {
+    const el = document.querySelector('[data-room-left]');
+    if (!el || !room) return;
+    if (room.endsAt - Date.now() > 0) el.textContent = left(); else redraw();
+  }, 1000);
 
   V.rooms = () => {
     const head = `<h2>${T('غرف المذاكرة', 'Study rooms')}</h2>`;
+    if (!known) return head + empty(T('بنحمّل…', 'Loading…'), '');
     if (!me) return head + empty(T('الغرف محتاجة تسجيل دخول', 'Rooms need an account'), `<p><button class="btn" data-act="login">${T('تسجيل الدخول', 'Sign in')}</button></p>`);
-    const invite = localStorage.getItem('studyos_invite') || '';
-    if (!S.room) return head + `
-      <form class="form" data-form="join"><input class="field wide" name="nick" maxlength="30" required placeholder="${T('اسمك الظاهر للأعضاء', 'Your display name')}">
-      <input class="field" name="code" dir="ltr" maxlength="8" value="${esc(invite)}" required placeholder="${T('كود الدعوة', 'Invite code')}"><button class="btn">${T('انضم', 'Join')}</button></form>
-      <form class="form" data-form="create"><input class="field wide" name="nick" maxlength="30" required placeholder="${T('اسمك الظاهر للأعضاء', 'Your display name')}">
-      <input class="field wide" name="title" maxlength="40" required placeholder="${T('اسم الغرفة الجديدة', 'New room name')}"><button class="btn soft">${T('أنشئ غرفة', 'Create room')}</button></form>`;
-    if (!room) return head + empty(T('بنحمّل الغرفة…', 'Loading room…'), `<p><button class="btn soft" data-act="leaveRoom">${T('خروج', 'Leave')}</button></p>`);
+    const mine = S.rooms || [], invite = localStorage.getItem('studyos_invite') || '';
+    const tabs = mine.length ? `<div class="chips">${mine.map((c, i) => `<button class="${!adding && c === S.room ? 'on' : ''}" data-act="pickRoom" data-c="${c}">${esc(names[c] || T('غرفة ', 'Room ') + (i + 1))}</button>`).join('')}
+      ${mine.length < MAX_ROOMS ? `<button class="${adding ? 'on' : ''}" data-act="addRoom">+ ${T('غرفة تانية', 'Second room')}</button>` : ''}</div>` : '';
+    const nick = esc(localStorage.getItem('studyos_nick') || '');
+    const nickInput = `<input class="field wide" name="nick" maxlength="30" value="${nick}" required placeholder="${T('اسمك الظاهر للأعضاء', 'Your display name')}">`;
+    if (!mine.length || adding || (invite && !mine.includes(invite) && mine.length < MAX_ROOMS)) return head + tabs + `
+      <div class="cols"><form class="card stack" data-form="join"><b>🔑 ${T('ادخل بكود', 'Join with a code')}</b>${nickInput}
+      <input class="field" name="code" dir="ltr" maxlength="8" value="${esc(invite)}" required placeholder="ABCD2345"><button class="btn">${T('انضم', 'Join')}</button></form>
+      <form class="card stack" data-form="create"><b>✨ ${T('أنشئ غرفة', 'Create a room')}</b>${nickInput}
+      <input class="field" name="title" maxlength="40" required placeholder="${T('اسم الغرفة', 'Room name')}"><button class="btn soft">${T('إنشاء', 'Create')}</button></form></div>`;
+    if (!room) return head + tabs + empty(T('بنحمّل الغرفة…', 'Loading room…'), `<p><button class="btn soft" data-act="leaveRoom">${T('اطلع من الغرفة', 'Leave room')}</button></p>`);
     const rank = members.map(m => ({ ...m, min: m.week === week() ? num(m.minutes, 0, 6000, 0) : 0 })).sort((a, b) => b.min - a.min);
-    const running = room.endsAt - Date.now() > 60000;
+    const top = Math.max(1, rank[0]?.min || 0), running = room.endsAt - Date.now() > 0;
     const options = S.subs.map((d, i) => d.arch ? '' : `<option value="${i}">${NAMES[i]}</option>`).join('');
-    return head + `<div class="card stack"><b>${esc(room.name)}</b><small dir="ltr">${S.room}</small>
-      <div><button class="btn soft" data-act="copyInvite">${T('انسخ رابط الدعوة', 'Copy invite link')}</button> <button class="btn soft" data-act="leaveRoom">${T('اطلع من الغرفة', 'Leave room')}</button></div></div>
-      <h2>Pomodoro</h2><div class="card stack">${options ? `<select class="field" id="roomSubject">${options}</select>` : T('أضف مادة أول', 'Add a subject first')}
-      ${running ? `<p>${T('في جلسة شغالة، باقي', 'Session running, minutes left')}: ${Math.ceil((room.endsAt - Date.now()) / 60000)}</p><button class="btn" data-act="joinSession">${T('انضم للجلسة', 'Join session')}</button>`
-        : `<div><button class="btn" data-act="newSession" data-n="25">${T('ابدأ 25 دقيقة', 'Start 25 min')}</button> <button class="btn soft" data-act="newSession" data-n="50">${T('ابدأ 50 دقيقة', 'Start 50 min')}</button></div>`}</div>
-      <h2>${T('ترتيب الأسبوع', 'This week')}</h2><div class="stack">${rank.map((m, i) => `<div class="item"><span class="ico">${i + 1}</span><div class="grow"><b>${esc(m.name)}${m.id === me.uid ? T(' (أنت)', ' (you)') : ''}</b></div><span class="pill">${m.min} ${T('دقيقة', 'min')}</span></div>`).join('')}</div>`;
+    const pickSubject = options ? `<select class="field" id="roomSubject">${options}</select>` : `<button class="btn soft" data-act="go" data-p="subjects">${T('أضف مادة أول', 'Add a subject first')}</button>`;
+    return head + tabs + `
+      <div class="hello"><div><b>${esc(room.name)}</b><small>${members.length} ${T('أعضاء', 'members')} · <span dir="ltr">${S.room}</span></small></div>
+        <button class="btn" data-act="copyInvite">${T('انسخ رابط الدعوة', 'Copy invite link')}</button></div>
+      <div class="card stack" style="text-align:center">
+        ${running ? `<small>${T('جلسة شغالة', 'Session running')}</small><div class="timer" data-room-left>${left()}</div>${pickSubject}
+          ${options ? `<button class="btn" data-act="joinSession">${T('انضم للجلسة', 'Join session')}</button>` : ''}`
+        : `<b>${T('ابدأوا جلسة سوا', 'Start a session together')}</b>${pickSubject}
+          ${options ? `<div><button class="btn" data-act="newSession" data-n="25">25 ${T('دقيقة', 'min')}</button> <button class="btn soft" data-act="newSession" data-n="50">50 ${T('دقيقة', 'min')}</button></div>` : ''}`}</div>
+      <h2>🏆 ${T('ترتيب الأسبوع', 'This week')}</h2><div class="stack">${rank.map((m, i) => `<div class="item" ${m.id === me.uid ? 'style="outline:2px solid var(--blue)"' : ''}>
+        <span class="ico">${['🥇', '🥈', '🥉'][i] || i + 1}</span><div class="grow"><b>${esc(m.name)}${m.id === me.uid ? T(' (أنت)', ' (you)') : ''}</b>${bar(pct(m.min, top))}</div>
+        <span class="pill">${m.min} ${T('دقيقة', 'min')}</span></div>`).join('')}</div>
+      <p style="text-align:center;margin-top:16px"><button class="link" data-act="leaveRoom">${T('اطلع من الغرفة', 'Leave room')}</button></p>`;
   };
 
+  A.addRoom = () => { adding = true; render(); };
+  A.pickRoom = d => { adding = false; localStorage.removeItem('studyos_invite'); S.room = d.c; commit(); };
   function joinSession() {
     const el = $('#roomSubject'), rem = Math.floor((room.endsAt - Date.now()) / 1000);
     if (!el) return toast(T('أضف مادة أول', 'Add a subject first'));
@@ -96,13 +129,18 @@
   A.leaveRoom = async () => {
     if (!confirm(T('تطلع من الغرفة؟', 'Leave this room?'))) return;
     try { await fs.deleteDoc(memberRef(S.room)); } catch (e) { console.error(e); }
-    stop(); delete S.room; commit();
+    S.rooms = (S.rooms || []).filter(c => c !== S.room);
+    stop();
+    if (S.rooms.length) S.room = S.rooms[0]; else { delete S.room; delete S.rooms; }
+    commit();
   };
   document.addEventListener('submit', async e => {
     const kind = e.target.dataset.form;
     if (kind !== 'join' && kind !== 'create') return;
     const f = Object.fromEntries(new FormData(e.target)), nick = f.nick.trim();
     if (!nick || !me) return;
+    const code0 = (f.code || '').trim().toUpperCase();
+    if (S.rooms?.length >= MAX_ROOMS && !S.rooms.includes(code0)) return toast(T('الحد الأقصى غرفتين', 'Two rooms at most'));
     try {
       if (kind === 'join') {
         const code = f.code.trim().toUpperCase();
@@ -113,7 +151,7 @@
         await fs.setDoc(roomRef(code), { name: f.title.trim(), owner: me.uid });
         await enter(code, nick);
       }
-    } catch (err) { delete S.room; fail(err); }
+    } catch (err) { fail(err); }
   });
 
   document.querySelector('svg[style]').insertAdjacentHTML('beforeend', '<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M16 4a4 4 0 010 8M22 21a7 7 0 00-5-7"/></symbol>');

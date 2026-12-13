@@ -18,7 +18,7 @@ const app = initializeApp({
 const auth = getAuth(app), db = getFirestore(app);
 
 // Bump when the app starts saving new fields, so devices pull the account copy again
-const APP_VERSION = 3;
+const APP_VERSION = 4;
 const META = 'studyos_sync';          // {uid, rev, hash} of the last synced copy
 let meta = null;
 try { meta = JSON.parse(localStorage.getItem(META)); } catch (e) {}
