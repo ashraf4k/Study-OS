@@ -69,7 +69,7 @@
       <div><button class="btn soft" data-act="copyInvite">${T('انسخ رابط الدعوة', 'Copy invite link')}</button> <button class="btn soft" data-act="leaveRoom">${T('اطلع من الغرفة', 'Leave room')}</button></div></div>
       <h2>Pomodoro</h2><div class="card stack">${options ? `<select class="field" id="roomSubject">${options}</select>` : T('أضف مادة أول', 'Add a subject first')}
       ${running ? `<p>${T('في جلسة شغالة، باقي', 'Session running, minutes left')}: ${Math.ceil((room.endsAt - Date.now()) / 60000)}</p><button class="btn" data-act="joinSession">${T('انضم للجلسة', 'Join session')}</button>`
-        : `<div><button class="btn" data-act="newSession" data-n="25">${T('ابدأ ٢٥ دقيقة', 'Start 25 min')}</button> <button class="btn soft" data-act="newSession" data-n="50">${T('ابدأ ٥٠ دقيقة', 'Start 50 min')}</button></div>`}</div>
+        : `<div><button class="btn" data-act="newSession" data-n="25">${T('ابدأ 25 دقيقة', 'Start 25 min')}</button> <button class="btn soft" data-act="newSession" data-n="50">${T('ابدأ 50 دقيقة', 'Start 50 min')}</button></div>`}</div>
       <h2>${T('ترتيب الأسبوع', 'This week')}</h2><div class="stack">${rank.map((m, i) => `<div class="item"><span class="ico">${i + 1}</span><div class="grow"><b>${esc(m.name)}${m.id === me.uid ? T(' (أنت)', ' (you)') : ''}</b></div><span class="pill">${m.min} ${T('دقيقة', 'min')}</span></div>`).join('')}</div>`;
   };
 

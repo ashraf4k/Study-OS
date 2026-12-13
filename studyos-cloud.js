@@ -163,7 +163,7 @@ function gate(mode = 'in') {
     e.preventDefault(); e.stopPropagation();
     const { email, pw, pw2 } = Object.fromEntries(new FormData(form));
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) return say(T('الإيميل غير صحيح', 'Invalid email'));
-    if (up && !(pw.length >= 8 && /\d/.test(pw) && /\D/.test(pw))) return say(T('٨ خانات على الأقل، فيها حروف وأرقام', 'At least 8 characters with letters and numbers'));
+    if (up && !(pw.length >= 8 && /\d/.test(pw) && /\D/.test(pw))) return say(T('8 خانات على الأقل، فيها حروف وأرقام', 'At least 8 characters with letters and numbers'));
     if (up && pw !== pw2) return say(T('كلمتا المرور ما متطابقتين', 'Passwords do not match'));
     run(async () => {
       if (up) await sendEmailVerification((await createUserWithEmailAndPassword(auth, email.trim(), pw)).user);

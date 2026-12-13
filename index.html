@@ -1443,7 +1443,7 @@
     const today = () => iso(new Date());
     const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d) };
     const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
-    const fmt = s => parse(s).toLocaleDateString(T('ar-EG', 'en-GB'), { day: 'numeric', month: 'short' });
+    const fmt = s => parse(s).toLocaleDateString(T('ar-EG-u-nu-latn', 'en-GB'), { day: 'numeric', month: 'short' });
     const todayIdx = () => (new Date().getDay() + 1) % 7;
     const uid = () => Date.now() * 100 + Math.floor(Math.random() * 100);
     const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
@@ -1546,7 +1546,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
   <div class="hello"><div><b>${hello}${T('، أشرف', ', Ashraf')}</b><small>${d.length ? T('عندك ' + d.length + ' مراجعة مستحقة', d.length + ' reviews are due') : T('ما عندك مراجعات متأخرة', 'No reviews waiting')}</small></div>
     ${S.last !== null ? `<button class="btn" data-act="open" data-s="${S.last}">${T('تابع المذاكرة', 'Continue studying')}: ${NAMES[S.last]}</button>` : ''}</div>
   ${best ? `<div class="item" style="margin-bottom:14px"><span class="ico" ${col(best.si)}>${TAGS[best.si]}</span><div class="grow"><small>${T('ابدأ بدي', 'Start with this')}</small><b>${NAMES[best.si]} · ${lecName(best.si, best.li)}</b><small>${best.why.join(' · ')}</small></div><button class="btn soft" data-act="openLec" data-s="${best.si}" data-li="${best.li}">${T('افتحها', 'Open')}</button></div>` : ''}
-  <h2>${period === 'day' ? T('أهداف اليوم', 'Today’s goals') : T('أهداف آخر ٧ أيام', 'Goals, last 7 days')}<button class="link" data-act="editGoals">${editGoals ? T('تم', 'Done') : T('عدّل الأهداف', 'Edit goals')}</button></h2>
+  <h2>${period === 'day' ? T('أهداف اليوم', 'Today’s goals') : T('أهداف آخر 7 أيام', 'Goals, last 7 days')}<button class="link" data-act="editGoals">${editGoals ? T('تم', 'Done') : T('عدّل الأهداف', 'Edit goals')}</button></h2>
   <div class="card"><div class="chips">${[['day', T('يومي', 'Daily')], ['week', T('أسبوعي', 'Weekly')]].map(m => `<button class="${period === m[0] ? 'on' : ''}" data-act="period" data-p="${m[0]}">${m[1]}</button>`).join('')}</div>
   <div class="goals"><div class="ring" style="--p:${gp}"><div>${gp}%<small>${T('الإنجاز', 'complete')}</small></div></div><div>
   ${Object.entries(GOALS).map(([x, n]) => `<div class="goal"><span>${T(...n)}</span>${bar(g[x] ? Math.min(100, pct(v[x], g[x])) : 0)}${editGoals ? `<input class="field" type="number" min="0" max="9999" value="${g[x]}" data-change="goal" data-k="${x}" aria-label="${T(...n)}">` : `<span dir="ltr">${v[x]} / ${g[x]}</span>`}</div>`).join('')}</div></div></div>
@@ -1560,7 +1560,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
   <div class="stack">${d.slice(0, 4).map(dueRow).join('') || empty(T('ما عندك مراجعات مستحقة', 'No reviews due'), T('سجّل حضور محاضرة من صفحة المادة، والموقع بيذكرك تراجعها', 'Mark a lecture as attended and you will be reminded to review it'))}</div>
   </div>
   <div class="panel">
-    <button class="drop" data-act="go" data-p="focus">${ic('clock')}${S.timer ? `<b class="clock" data-clock>${clock()}</b><small>${NAMES[S.timer.s]}</small>` : `<b>${T('ابدأ جلسة تركيز', 'Start a focus session')}</b><small>${weekMin()} ${T('دقيقة في آخر ٧ أيام', 'minutes in the last 7 days')}</small>`}</button>
+    <button class="drop" data-act="go" data-p="focus">${ic('clock')}${S.timer ? `<b class="clock" data-clock>${clock()}</b><small>${NAMES[S.timer.s]}</small>` : `<b>${T('ابدأ جلسة تركيز', 'Start a focus session')}</b><small>${weekMin()} ${T('دقيقة في آخر 7 أيام', 'minutes in the last 7 days')}</small>`}</button>
     <div class="box"><b>${T('إنجاز الترم', 'Semester progress')}</b> <span style="float:inline-end;color:var(--teal);font-weight:600">${p}%</span>
       <p><small>${t.revs} ${T('من', 'of')} ${t.total * 3} ${T('مراجعة', 'reviews')}</small></p>${bar(p)}</div>
     <div class="box"><b>🔥 ${k.n} ${T('يوم متواصل', 'day streak')}</b><p><small>${T('أطول سلسلة', 'Longest streak')}: ${k.best}</small></p>
@@ -1621,7 +1621,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
   ${t ? `<button class="btn" data-act="pause">${t.end ? T('إيقاف مؤقت', 'Pause') : T('استمر', 'Resume')}</button> <button class="btn soft" data-act="stop">${T('أنهِ وسجّل', 'Finish & log')}</button> <button class="btn soft" data-act="cancel">${T('إلغاء', 'Cancel')}</button>`
           : `<div class="chips" style="justify-content:center">${[5, 25, 45, 90].map(n => `<button class="${pick.min === n ? 'on' : ''}" data-act="preset" data-n="${n}">${n === 5 ? T('استراحة 5', '5 min break') : n + T(' دقيقة', ' min')}</button>`).join('')}</div><button class="btn" data-act="start">${T('ابدأ التركيز', 'Start focusing')}</button>`}
   </div>
-  <div class="card stack"><b>${T('دقائقك في آخر ٧ أيام', 'Your minutes, last 7 days')}: ${weekMin()}</b>${NAMES.map((n, i) => `<div><small>${n} — ${weekMin(i)} ${T('د', 'min')}</small>${bar(pct(weekMin(i), max), i)}</div>`).join('')}</div></div>`
+  <div class="card stack"><b>${T('دقائقك في آخر 7 أيام', 'Your minutes, last 7 days')}: ${weekMin()}</b>${NAMES.map((n, i) => `<div><small>${n} — ${weekMin(i)} ${T('د', 'min')}</small>${bar(pct(weekMin(i), max), i)}</div>`).join('')}</div></div>`
     };
     V.exams = () => {
       const past = S.exams.filter(e => e.date < today()); const row = e => `<div class="item">${examChip(e).replace('class="exam"', 'class="exam grow"')}<button class="btn" data-act="prep" data-id="${e.id}">${T('استعد ليه', 'Prepare')}</button><button class="icbtn" data-act="del" data-list="exams" data-id="${e.id}" aria-label="${T('حذف', 'Delete')}">${ic('trash')}</button></div>`;
@@ -1663,7 +1663,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       const att = ends.map(e => lecs.filter(l => l.att && l.att <= e).length), rev = ends.map(e => lecs.reduce((n, l) => n + (l.att ? l.r.filter(d => d && d <= e).length : 0), 0));
       const series = [['att', T('الحضور', 'Attendance'), '#009fae', att], ['rev', T('المراجعات', 'Reviews'), '#6a5cf0', rev]].filter(s => chartMode === 'both' || chartMode === s[0]);
       const max = Math.max(4, ...series.flatMap(s => s[3])), X = i => W - 40 - i * (W - 70) / 7, Y = v => H - 30 - v / max * (H - 55);
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="${T('التقدم في آخر ٨ أسابيع', 'Progress over the last 8 weeks')}">
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="${T('التقدم في آخر 8 أسابيع', 'Progress over the last 8 weeks')}">
   ${[0, .5, 1].map(f => `<line x1="20" x2="${W - 30}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="var(--line)"/><text x="${W - 4}" y="${Y(max * f) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(max * f)}</text>`).join('')}
   ${ends.map((e, i) => `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">${fmt(e)}</text>`).join('')}
   ${series.map(s => `<polyline fill="none" stroke="${s[2]}" stroke-width="3" stroke-linejoin="round" points="${s[3].map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>${s[3].map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s[2]}"><title>${s[1]}: ${v}</title></circle>`).join('')}`).join('')}</svg>
@@ -1674,12 +1674,12 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       const best = [...started].sort((a, b) => b.pct - a.pct)[0];
       const weak = [...started].sort((a, b) => a.revs / (a.a * 3) - b.revs / (b.a * 3) || S.subs[b.i].w - S.subs[a.i].w)[0];
       return `<h2>${PAGEN[8]}</h2><div class="stats">
-  ${[[T('محاضرات حضرتها', 'Lectures attended'), t.a + '/' + t.total, '#009fae'], [T('محاضرات مكتملة', 'Lectures completed'), t.done, '#6a5cf0'], [T('مراجعات متأخرة', 'Late reviews'), d.filter(x => x.late).length, '#d23f5e'], [T('دقائق تركيز (٧ أيام)', 'Focus minutes (7 days)'), weekMin(), '#d9772b']].map(c => `<div class="stat" style="--c:${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
+  ${[[T('محاضرات حضرتها', 'Lectures attended'), t.a + '/' + t.total, '#009fae'], [T('محاضرات مكتملة', 'Lectures completed'), t.done, '#6a5cf0'], [T('مراجعات متأخرة', 'Late reviews'), d.filter(x => x.late).length, '#d23f5e'], [T('دقائق تركيز (7 أيام)', 'Focus minutes (7 days)'), weekMin(), '#d9772b']].map(c => `<div class="stat" style="--c:${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
   <div class="card"><div class="chips">${[['both', T('الاثنين', 'Both')], ['att', T('الحضور', 'Attendance')], ['rev', T('المراجعات', 'Reviews')]].map(m => `<button class="${chartMode === m[0] ? 'on' : ''}" data-act="chart" data-m="${m[0]}">${m[1]}</button>`).join('')}</div>${chart()}</div>
   ${started.length ? `<div class="cols" style="margin-top:14px"><div class="card">💪 <b>${T('أقوى مادة:', 'Strongest subject:')}</b> ${NAMES[best.i]} (${best.pct}%)</div><div class="card">🎯 <b>${T('ركّز على:', 'Focus on:')}</b> ${NAMES[weak.i]} — ${weak.revs} / ${weak.a * 3} ${T('مراجعة', 'reviews')}</div></div>` : ''}
   <h2>${T('كل مادة', 'By subject')}</h2><div class="card scroll"><table class="stackt"><thead><tr><th>${T('المادة', 'Subject')}</th><th>${T('الحضور', 'Attendance')}</th><th>${T('مكتملة', 'Completed')}</th><th>${T('متوسط الفهم', 'Avg. understanding')}</th><th>${T('الإنجاز', 'Progress')}</th></tr></thead><tbody>
   ${all.map(x => `<tr><td class="full"><b>${NAMES[x.i]}</b></td><td data-l="${T('الحضور', 'Attendance')}">${x.a}/${x.total}</td><td data-l="${T('مكتملة', 'Completed')}">${x.done}</td><td data-l="${T('متوسط الفهم', 'Understanding')}">${x.und ? x.und.toFixed(1) + '/5' : '—'}</td><td class="full" style="width:200px"><small>${x.pct}%</small>${bar(x.pct, x.i)}</td></tr>`).join('')}</tbody></table></div>
-  <h2>${T('نشاط آخر ٤ أسابيع', 'Activity, last 4 weeks')}</h2><div class="card heat">${Array.from({ length: 28 }, (_, i) => { const x = add(today(), i - 27); return `<span class="${set.has(x) ? 'y' : ''} ${i === 27 ? 't' : ''}" title="${fmt(x)}">${parse(x).getDate()}</span>` }).join('')}</div>`;
+  <h2>${T('نشاط آخر 4 أسابيع', 'Activity, last 4 weeks')}</h2><div class="card heat">${Array.from({ length: 28 }, (_, i) => { const x = add(today(), i - 27); return `<span class="${set.has(x) ? 'y' : ''} ${i === 27 ? 't' : ''}" title="${fmt(x)}">${parse(x).getDate()}</span>` }).join('')}</div>`;
     };
     function noteList() {
       const q = noteQ.trim().toLowerCase();

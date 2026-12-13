@@ -57,9 +57,9 @@
     if (document.querySelector('.layer') || (!force && (S.subs.length || localStorage.getItem('studyos_guide')))) return;
     const steps = [
       ['أهلاً بيك في StudyOS', 'Welcome to StudyOS', 'منظّم دراستك: موادك ومراجعاتك ووقت تركيزك في مكان واحد.', 'Your subjects, reviews and focus time in one place.'],
-      ['١. أضف موادك', '1. Add your subjects', 'من «المواد» اكتب اسم المادة وعدد المحاضرات واضغط «أضف مادة».', 'Open Subjects, enter a name and lecture count, then add it.'],
-      ['٢. سجّل حضورك', '2. Mark attendance', 'افتح المادة وأشّر المحاضرة الحضرتها. بنذكرك تراجعها بعد يوم و٣ أيام وأسبوع.', 'Tick attended lectures. Reviews come after 1, 3 and 7 days.'],
-      ['٣. ركّز وتابع', '3. Focus and track', 'استخدم زر المؤقت للتركيز، وشوف تقدمك في «الأداء».', 'Use the timer, and see your progress in Performance.']];
+      ['1. أضف موادك', '1. Add your subjects', 'من «المواد» اكتب اسم المادة وعدد المحاضرات واضغط «أضف مادة».', 'Open Subjects, enter a name and lecture count, then add it.'],
+      ['2. سجّل حضورك', '2. Mark attendance', 'افتح المادة وأشّر المحاضرة الحضرتها. بنذكرك تراجعها بعد يوم و3 أيام وأسبوع.', 'Tick attended lectures. Reviews come after 1, 3 and 7 days.'],
+      ['3. ركّز وتابع', '3. Focus and track', 'استخدم زر المؤقت للتركيز، وشوف تقدمك في «الأداء».', 'Use the timer, and see your progress in Performance.']];
     let i = 0;
     const box = document.createElement('div');
     box.className = 'layer';
@@ -119,22 +119,23 @@
   render();
 })();
 
-/* Arabic interface shows Arabic digits everywhere. Display only: saved data and inputs are untouched. */
+/* English digits everywhere. Inside Arabic text each number is isolated, so "%", "/" and ":" keep their order. */
 (() => {
   const SKIP = 'script,style,textarea,input,[dir=ltr]:not(html),[translate=no]';
-  const convert = node => {
+  const NUMBER = /\d+(?:[.:]\d+)*(?:\s?\/\s?\d+(?:\.\d+)?)?%?/g;
+  const isolate = node => {
     if (S.lang !== 'ar' || !node.parentElement || node.parentElement.closest(SKIP)) return;
     const old = node.nodeValue;
-    if (old.includes('@')) return; // emails stay as they are
-    const next = old.replace(/(\d)%/g, '$1٪').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    if (old.includes('\u2066') || old.includes('@')) return;
+    const next = old.replace(NUMBER, '\u2066$&\u2069');
     if (next !== old) node.nodeValue = next;
   };
   const walk = root => {
-    if (root.nodeType === 3) return convert(root);
+    if (root.nodeType === 3) return isolate(root);
     const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    while (texts.nextNode()) convert(texts.currentNode);
+    while (texts.nextNode()) isolate(texts.currentNode);
   };
-  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? convert(m.target) : m.addedNodes.forEach(walk)))
+  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? isolate(m.target) : m.addedNodes.forEach(walk)))
     .observe(document.body, { childList: true, subtree: true, characterData: true });
   walk(document.body);
 })();
