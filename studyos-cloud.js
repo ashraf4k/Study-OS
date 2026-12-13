@@ -1,7 +1,8 @@
 /* StudyOS: Google sign-in + Firestore sync.
    Plugs into the existing page: uses S, save, render, clean, fresh, V, A from the main script. */
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
+  FacebookAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification }
   from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
 import { getFirestore, doc, onSnapshot, runTransaction, getDocFromServer, serverTimestamp }
   from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
@@ -91,7 +92,11 @@ addEventListener('online', () => user && schedule());
 onAuthStateChanged(auth, u => {
   unsub?.(); unsub = null; clearTimeout(debounce);
   user = u;
-  if (!u) { status = ''; return render(); }
+  if (!u) {
+    status = ''; window.ready(); render();
+    return localStorage.getItem('studyos_guest') ? window.guide() : gate();
+  }
+  document.querySelector('#gate')?.remove();
   // Another account used this browser: never upload their data into this one
   if (meta && meta.uid !== u.uid) {
     if (dirty()) localStorage.setItem('studyos_stash_' + meta.uid, JSON.stringify(S));
@@ -105,18 +110,68 @@ onAuthStateChanged(auth, u => {
   ref = doc(db, 'users', u.uid);
   putLocal(); render(); setStatus('بيزامن…', 'Syncing…');
   unsub = onSnapshot(ref, snap => {
+    if (!snap.metadata.fromCache) setTimeout(() => { window.ready(); window.guide(); });
     if (busy || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
     reconcile(snap.exists() ? snap.data() : null);
   }, e => { console.error(e); setStatus('المزامنة مرفوضة، راجع قواعد Firestore', 'Sync denied, check Firestore rules'); });
 });
 
-A.login = async () => {
-  try { await signInWithPopup(auth, new GoogleAuthProvider()); }
-  catch (e) {
-    console.error(e);
-    if (e.code !== 'auth/popup-closed-by-user') toast(T('تعذر تسجيل الدخول: ', 'Sign-in failed: ') + e.code);
-  }
-};
+/* ---------- sign-in screen (passwords go straight to Firebase, never stored here) ---------- */
+function gate(mode = 'in') {
+  document.querySelector('#gate')?.remove();
+  const up = mode === 'up', box = document.createElement('div');
+  box.id = 'gate'; box.className = 'layer';
+  const field = (n, type, label, auto) => `<input class="field" name="${n}" type="${type}" placeholder="${label}" aria-label="${label}" autocomplete="${auto}" required>`;
+  box.innerHTML = `<form novalidate><h2 style="margin:0;justify-content:center">StudyOS</h2>
+    <div class="chips" style="justify-content:center"><button type="button" class="${up ? '' : 'on'}" data-m="in">${T('تسجيل الدخول', 'Sign in')}</button><button type="button" class="${up ? 'on' : ''}" data-m="up">${T('مستخدم جديد', 'New account')}</button></div>
+    ${field('email', 'email', T('الإيميل', 'Email'), 'email')}
+    ${field('pw', 'password', T('كلمة المرور', 'Password'), up ? 'new-password' : 'current-password')}
+    ${up ? field('pw2', 'password', T('تأكيد كلمة المرور', 'Confirm password'), 'new-password') : ''}
+    <small role="alert" style="color:var(--bad)"></small>
+    <button class="btn">${up ? T('إنشاء الحساب', 'Create account') : T('دخول', 'Sign in')}</button>
+    ${up ? '' : `<button type="button" class="link" data-m="reset">${T('نسيت كلمة المرور؟', 'Forgot password?')}</button>`}
+    <button type="button" class="btn soft" data-m="google">${T('المتابعة بـ Google', 'Continue with Google')}</button>
+    <button type="button" class="btn soft" data-m="fb">${T('المتابعة بـ Facebook', 'Continue with Facebook')}</button>
+    <button type="button" class="link" data-m="guest">${T('متابعة كضيف', 'Continue as guest')}</button></form>`;
+  const form = box.firstElementChild, say = m => form.querySelector('[role=alert]').textContent = m;
+  const run = async job => {
+    say('');
+    try { await job(); }
+    catch (e) {
+      const c = e.code || '';
+      say(c.includes('email-already') || c.includes('invalid-credential') ? T('تأكد من الإيميل وكلمة المرور', 'Check your email and password')
+        : c.includes('too-many') ? T('محاولات كتيرة، انتظر شوية', 'Too many attempts, wait a while')
+        : c.includes('different-credential') ? T('الإيميل دا مسجل بطريقة دخول تانية', 'This email uses another sign-in method')
+        : T('ما تم: ', 'Failed: ') + c);
+    }
+  };
+  box.onclick = e => {
+    const m = e.target.dataset.m;
+    if (m === 'in' || m === 'up') gate(m);
+    if (m === 'google') run(() => signInWithPopup(auth, new GoogleAuthProvider()));
+    if (m === 'fb') run(() => signInWithPopup(auth, new FacebookAuthProvider()));
+    if (m === 'guest') { localStorage.setItem('studyos_guest', '1'); box.remove(); window.guide(); }
+    if (m === 'reset') {
+      const email = form.elements.email.value.trim();
+      if (!email) return say(T('اكتب إيميلك أول', 'Enter your email first'));
+      run(async () => { await sendPasswordResetEmail(auth, email); say(T('لو الإيميل مسجل، هيصلك رابط', 'If registered, a link is on its way')); });
+    }
+  };
+  form.onsubmit = e => {
+    e.preventDefault(); e.stopPropagation();
+    const { email, pw, pw2 } = Object.fromEntries(new FormData(form));
+    if (!/^\S+@\S+\.\S+$/.test(email.trim())) return say(T('الإيميل غير صحيح', 'Invalid email'));
+    if (up && !(pw.length >= 8 && /\d/.test(pw) && /\D/.test(pw))) return say(T('٨ خانات على الأقل، فيها حروف وأرقام', 'At least 8 characters with letters and numbers'));
+    if (up && pw !== pw2) return say(T('كلمتا المرور ما متطابقتين', 'Passwords do not match'));
+    run(async () => {
+      if (up) await sendEmailVerification((await createUserWithEmailAndPassword(auth, email.trim(), pw)).user);
+      else await signInWithEmailAndPassword(auth, email.trim(), pw);
+    });
+  };
+  document.body.append(box);
+}
+A.login = () => { localStorage.removeItem('studyos_guest'); gate(); };
+
 A.logout = async () => {
   clearTimeout(debounce);
   await push();
@@ -133,20 +188,13 @@ A.logout = async () => {
 const baseSave = window.save, baseRender = window.render;
 window.save = () => { baseSave(); if (user) schedule(); };
 
-const authBtn = document.createElement('button');
-authBtn.className = 'lang';
-document.querySelector('.top').insertBefore(authBtn, document.querySelector('#langBtn'));
-
 function paint() {
-  authBtn.dataset.act = user ? 'logout' : 'login';
-  authBtn.textContent = user ? T('خروج', 'Sign out') : T('دخول بـ Google', 'Sign in with Google');
-  authBtn.title = status;
   const s = document.querySelector('#syncState');
   if (s) s.textContent = status;
 }
 window.render = () => {
   baseRender();
-  const name = user?.displayName || T('ضيف', 'Guest');
+  const name = user?.displayName || user?.email?.split('@')[0] || T('ضيف', 'Guest');
   $('#meName').textContent = name;
   $('#meSub').textContent = user?.email || T('بدون تسجيل دخول', 'Not signed in');
   const hello = $('.hello b');

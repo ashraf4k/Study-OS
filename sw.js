@@ -1,6 +1,6 @@
 /* StudyOS offline support: network first, so updates show up; cache when offline. */
-const CACHE = 'studyos-v1';
-const FILES = ['./', 'index.html', 'studyos-subjects.js', 'studyos-cloud.js', 'pwa.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'studyos-v2';
+const FILES = ['./', 'index.html', 'studyos-subjects.js', 'studyos-cloud.js', 'pwa.js', 'studyos-ui.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const CDN = ['https://www.gstatic.com/firebasejs/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 
 self.addEventListener('install', e => {
