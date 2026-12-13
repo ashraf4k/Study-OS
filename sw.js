@@ -1,5 +1,5 @@
 /* StudyOS offline support: network first, so updates show up; cache when offline. */
-const CACHE = 'studyos-v3';
+const CACHE = 'studyos-v5';
 const FILES = ['./', 'index.html', 'studyos-subjects.js', 'studyos-cloud.js', 'pwa.js', 'studyos-ui.js', 'studyos-rooms.js', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 const CDN = ['https://www.gstatic.com/firebasejs/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 
@@ -15,7 +15,8 @@ self.addEventListener('fetch', e => {
   const { request } = e, url = new URL(request.url);
   // Sign-in and Firestore requests are never cached
   if (request.method !== 'GET' || (url.origin !== location.origin && !CDN.some(p => request.url.startsWith(p)))) return;
-  e.respondWith(fetch(request).then(res => {
+  // Revalidate our own files so a new version is not hidden by the browser's HTTP cache
+  e.respondWith(fetch(request, url.origin === location.origin ? { cache: 'no-cache' } : undefined).then(res => {
     if (res.ok || res.type === 'opaque') {
       const copy = res.clone();
       e.waitUntil(caches.open(CACHE).then(c => c.put(request, copy)));

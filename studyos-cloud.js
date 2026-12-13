@@ -17,6 +17,8 @@ const app = initializeApp({
 });
 const auth = getAuth(app), db = getFirestore(app);
 
+// Bump when the app starts saving new fields, so devices pull the account copy again
+const APP_VERSION = 3;
 const META = 'studyos_sync';          // {uid, rev, hash} of the last synced copy
 let meta = null;
 try { meta = JSON.parse(localStorage.getItem(META)); } catch (e) {}
@@ -44,12 +46,12 @@ function apply(remote) {
   const { timer, last } = S;
   S = clean(JSON.parse(remote.data));
   S.timer = timer; S.last = last;
-  meta.rev = remote.rev; meta.hash = hash(payload(S));
+  meta.rev = remote.rev; meta.hash = hash(payload(S)); meta.v = APP_VERSION;
   putLocal(); render(); setStatus('متزامن', 'Synced');
 }
 function reconcile(remote) {
   if (!remote) { meta.rev = 0; return push(); }
-  if (remote.rev === meta.rev) return dirty() ? push() : setStatus('متزامن', 'Synced');
+  if (remote.rev === meta.rev) return dirty() ? push() : meta.v !== APP_VERSION ? apply(remote) : setStatus('متزامن', 'Synced');
   const local = payload(S);
   if (local === remote.data || !dirty() || isEmpty()) return apply(remote);
   // Both sides changed: the user picks, and the other copy is downloaded as a backup

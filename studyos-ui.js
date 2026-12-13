@@ -118,3 +118,23 @@
   try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved) S = clean(saved); } catch (e) {}
   render();
 })();
+
+/* Arabic interface shows Arabic digits everywhere. Display only: saved data and inputs are untouched. */
+(() => {
+  const SKIP = 'script,style,textarea,input,[dir=ltr]:not(html),[translate=no]';
+  const convert = node => {
+    if (S.lang !== 'ar' || !node.parentElement || node.parentElement.closest(SKIP)) return;
+    const old = node.nodeValue;
+    if (old.includes('@')) return; // emails stay as they are
+    const next = old.replace(/(\d)%/g, '$1٪').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+    if (next !== old) node.nodeValue = next;
+  };
+  const walk = root => {
+    if (root.nodeType === 3) return convert(root);
+    const texts = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    while (texts.nextNode()) convert(texts.currentNode);
+  };
+  new MutationObserver(list => list.forEach(m => m.type === 'characterData' ? convert(m.target) : m.addedNodes.forEach(walk)))
+    .observe(document.body, { childList: true, subtree: true, characterData: true });
+  walk(document.body);
+})();
