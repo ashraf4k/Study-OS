@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="studyos-theme.css">
   <meta name="theme-color" content="#06347c">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
@@ -1455,7 +1456,7 @@
     const active = () => { if (!S.days.includes(today())) { S.days.push(today()); S.days.sort() } };
 
     function stats(i) {
-      const l = S.subs[i].lecs, a = l.filter(x => x.att).length, done = l.filter(x => x.att && x.r.every(Boolean)).length,
+      const l = S.subs[i].lecs, a = l.filter(x => x.att).length, done = l.filter(x => x.st !== 'revise' && (x.st === 'done' || (x.att && x.r.every(Boolean)))).length,
         revs = l.reduce((n, x) => n + (x.att ? x.r.filter(Boolean).length : 0), 0), und = l.filter(x => x.und);
       return { total: l.length, a, done, revs, pct: pct(revs, l.length * 3), und: und.length ? und.reduce((n, x) => n + x.und, 0) / und.length : 0 };
     }
@@ -1660,17 +1661,18 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     };
     function chart() {
       const W = 700, H = 240, ends = Array.from({ length: 8 }, (_, i) => add(today(), (i - 7) * 7)), lecs = S.subs.flatMap(s => s.lecs);
-      const att = ends.map(e => lecs.filter(l => l.att && l.att <= e).length), rev = ends.map(e => lecs.reduce((n, l) => n + (l.att ? l.r.filter(d => d && d <= e).length : 0), 0));
+      const inWeek = (d, e) => d && d <= e && d > add(e, -7);
+      const att = ends.map(e => lecs.filter(l => inWeek(l.att, e)).length), rev = ends.map(e => lecs.reduce((n, l) => n + (l.att ? l.r.filter(d => inWeek(d, e)).length : 0), 0));
       const series = [['att', T('الحضور', 'Attendance'), '#009fae', att], ['rev', T('المراجعات', 'Reviews'), '#6a5cf0', rev]].filter(s => chartMode === 'both' || chartMode === s[0]);
       const max = Math.max(4, ...series.flatMap(s => s[3])), X = i => W - 40 - i * (W - 70) / 7, Y = v => H - 30 - v / max * (H - 55);
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="${T('التقدم في آخر 8 أسابيع', 'Progress over the last 8 weeks')}">
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="${T('النشاط الأسبوعي في آخر 8 أسابيع', 'Weekly activity over the last 8 weeks')}">
   ${[0, .5, 1].map(f => `<line x1="20" x2="${W - 30}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="var(--line)"/><text x="${W - 4}" y="${Y(max * f) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(max * f)}</text>`).join('')}
   ${ends.map((e, i) => `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">${fmt(e)}</text>`).join('')}
   ${series.map(s => `<polyline fill="none" stroke="${s[2]}" stroke-width="3" stroke-linejoin="round" points="${s[3].map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>${s[3].map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s[2]}"><title>${s[1]}: ${v}</title></circle>`).join('')}`).join('')}</svg>
   <p>${series.map(s => `<span style="color:${s[2]}">● ${s[1]}</span>`).join(' &nbsp; ')}</p>`;
     }
     V.progress = () => {
-      const t = totals(), all = NAMES.map((_, i) => ({ i, ...stats(i) })), started = all.filter(x => x.a), set = new Set(S.days), d = dues();
+      const t = totals(), all = NAMES.map((_, i) => ({ i, ...stats(i) })).filter(x => !S.subs[x.i].arch), started = all.filter(x => x.a), set = new Set(S.days), d = dues();
       const best = [...started].sort((a, b) => b.pct - a.pct)[0];
       const weak = [...started].sort((a, b) => a.revs / (a.a * 3) - b.revs / (b.a * 3) || S.subs[b.i].w - S.subs[a.i].w)[0];
       return `<h2>${PAGEN[8]}</h2><div class="stats">
