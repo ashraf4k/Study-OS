@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>StudyOS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#06347c">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <style>
+    :root {
+      --frame: #8fd3dc;
+      --bg: #ecf3fd;
+      --card: #fff;
+      --soft: #f4f8fe;
+      --line: #dfe9f7;
+      --ink: #0b2d66;
+      --ink2: #4d6490;
+      --mute: #8b9cbb;
+      --navy: #06347c;
+      --navy2: #042659;
+      --blue: #1f6bd6;
+      --teal: #009fae;
+      --pink: #de6a9b;
+      --violet: #6a5cf0;
+      --ok: #0e8f6e;
+      --warn: #b86e00;
+      --bad: #d23f5e;
+    }
+
+    html.dark {
+      --frame: #050b18;
+      --bg: #0c1529;
+      --card: #131f39;
+      --soft: #182645;
+      --line: #243457;
+      --ink: #e8f0ff;
+      --ink2: #a9badb;
+      --mute: #7486ab;
+      --navy: #081d45;
+      --navy2: #051334;
+      --blue: #5b9bff;
+      --ok: #3ed3a8;
+      --warn: #f0ac45;
+      --bad: #ff7d97;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    body {
+      font-family: 'Readex Pro', 'Segoe UI', Tahoma, sans-serif;
+      background: var(--frame);
+      color: var(--ink);
+      font-size: 14px;
+      line-height: 1.6;
+      padding: 12px
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 2px
+    }
+
+    svg.i {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 212px minmax(0, 1fr);
+      background: var(--bg);
+      border-radius: 26px;
+      min-height: calc(100vh - 24px)
+    }
+
+    /* sidebar */
+    .side {
+      background: var(--navy);
+      color: #cfdcf5;
+      border-start-start-radius: 26px;
+      border-end-start-radius: 26px;
+      display: flex;
+      flex-direction: column;
+      padding: 22px 0 14px;
+      position: sticky;
+      top: 12px;
+      height: calc(100vh - 24px);
+      overflow-y: auto
+    }
+
+    .me {
+      text-align: center;
+      margin-bottom: 16px
+    }
+
+    .ava {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--navy);
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 700;
+      margin: 0 auto 6px;
+      overflow: hidden;
+      cursor: pointer
+    }
+
+    .ava img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover
+    }
+
+    .me b {
+      display: block;
+      color: #fff;
+      font-weight: 600
+    }
+
+    .me small {
+      font-size: 11px;
+      opacity: .7
+    }
+
+    .nav button {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      width: 100%;
+      padding: 8px 22px;
+      text-align: start;
+      font-size: 13px
+    }
+
+    .nav button:hover {
+      background: rgba(255, 255, 255, .07)
+    }
+
+    .nav button.on {
+      background: var(--navy2);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: inset -4px 0 0 var(--frame)
+    }
+
+    [dir=ltr] .nav button.on {
+      box-shadow: inset 4px 0 0 var(--frame)
+    }
+
+    .badge {
+      margin-inline-start: auto;
+      background: var(--pink);
+      color: #fff;
+      border-radius: 20px;
+      font-size: 10px;
+      min-width: 20px;
+      padding: 0 6px;
+      text-align: center
+    }
+
+    .side .foot {
+      margin-top: auto;
+      padding-top: 10px
+    }
+
+    /* layout */
+    main {
+      padding: 22px 26px;
+      min-width: 0
+    }
+
+    .top {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 18px;
+      position: relative
+    }
+
+    .search {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 0 16px;
+      color: var(--mute)
+    }
+
+    .search input {
+      flex: 1;
+      min-width: 0;
+      width: 100%;
+      border: 0;
+      background: none;
+      padding: 12px 0;
+      color: var(--ink);
+      outline: 0
+    }
+
+    .search:focus-within {
+      box-shadow: 0 0 0 2px var(--blue)
+    }
+
+    .results {
+      position: absolute;
+      top: 54px;
+      right: 0;
+      left: 0;
+      background: var(--card);
+      border-radius: 14px;
+      box-shadow: 0 16px 40px rgba(6, 35, 90, .22);
+      z-index: 30;
+      max-height: 340px;
+      overflow: auto;
+      padding: 6px
+    }
+
+    .results button {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      text-align: start
+    }
+
+    .results button:hover {
+      background: var(--soft)
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 22px 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px
+    }
+
+    h2:first-child {
+      margin-top: 0
+    }
+
+    .lang {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-weight: 600;
+      color: var(--blue);
+      white-space: nowrap
+    }
+
+    .link {
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 500
+    }
+
+    .home {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 292px;
+      gap: 22px;
+      align-items: start
+    }
+
+    .panel {
+      background: var(--card);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .box {
+      background: var(--soft);
+      border-radius: 16px;
+      padding: 14px
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px
+    }
+
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px
+    }
+
+    /* tiles */
+    .tiles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px
+    }
+
+    .tile {
+      background: var(--c);
+      color: #fff;
+      border-radius: 16px;
+      padding: 13px;
+      text-align: start;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      transition: transform .15s
+    }
+
+    .tile:hover {
+      transform: translateY(-3px)
+    }
+
+    .tile .dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--c);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 13px
+    }
+
+    .tile .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: auto
+    }
+
+    .tile b {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 10px;
+      font-weight: 600
+    }
+
+    .tile small {
+      font-size: 11px;
+      opacity: .85
+    }
+
+    .tile .bar {
+      background: rgba(255, 255, 255, .3);
+      margin-top: 6px
+    }
+
+    .tile .bar i {
+      background: #fff
+    }
+
+    .tile.ghost {
+      background: transparent;
+      border: 2px dashed var(--line);
+      color: var(--blue);
+      align-items: center;
+      justify-content: center;
+      gap: 6px
+    }
+
+    .folders {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px
+    }
+
+    .folder {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: start
+    }
+
+    .folder svg {
+      color: var(--c)
+    }
+
+    .folder b {
+      display: block;
+      font-size: 13px
+    }
+
+    .folder small {
+      color: var(--mute);
+      font-size: 11px
+    }
+
+    .folder.ghost {
+      background: var(--soft);
+      display: grid;
+      place-items: center;
+      color: var(--blue)
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: var(--card);
+      border-radius: 14px;
+      padding: 11px 14px;
+      flex-wrap: wrap
+    }
+
+    .ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--c, var(--blue));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex: none;
+      font-weight: 700;
+      font-size: 13px
+    }
+
+    .grow {
+      flex: 1;
+      min-width: 150px
+    }
+
+    .grow b {
+      display: block;
+      font-weight: 500;
+      word-break: break-word
+    }
+
+    .grow small {
+      color: var(--mute);
+      font-size: 11px
+    }
+
+    .done .grow b {
+      text-decoration: line-through;
+      color: var(--mute)
+    }
+
+    .pill {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 2px 10px;
+      font-size: 11px;
+      background: var(--soft);
+      color: var(--ink2);
+      white-space: nowrap
+    }
+
+    .pill.ok {
+      color: var(--ok)
+    }
+
+    .pill.warn {
+      color: var(--warn)
+    }
+
+    .pill.bad {
+      color: var(--bad)
+    }
+
+    .btn {
+      background: var(--blue);
+      color: #fff;
+      border-radius: 11px;
+      padding: 8px 18px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px
+    }
+
+    .btn.soft {
+      background: var(--soft);
+      color: var(--blue);
+      border: 1px solid var(--line)
+    }
+
+    .btn.danger {
+      background: var(--bad)
+    }
+
+    .icbtn {
+      color: var(--mute);
+      padding: 5px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center
+    }
+
+    .icbtn:hover {
+      background: var(--soft);
+      color: var(--blue)
+    }
+
+    .form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px
+    }
+
+    select,
+    .field {
+      max-width: 100%
+    }
+
+    .cols>* {
+      min-width: 0
+    }
+
+    .field {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 8px 12px;
+      min-width: 0
+    }
+
+    .form .wide {
+      flex: 1;
+      min-width: 200px
+    }
+
+    .chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px
+    }
+
+    .chips button {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 12px;
+      color: var(--ink2)
+    }
+
+    .chips button.on {
+      background: var(--navy);
+      color: #fff
+    }
+
+    .bar {
+      height: 5px;
+      border-radius: 5px;
+      background: var(--line);
+      overflow: hidden
+    }
+
+    .bar i {
+      display: block;
+      height: 100%;
+      background: var(--c, var(--blue));
+      border-radius: 5px
+    }
+
+    .empty {
+      background: var(--card);
+      border-radius: 16px;
+      text-align: center;
+      padding: 30px 16px;
+      color: var(--mute)
+    }
+
+    .empty b {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 4px
+    }
+
+    .drop {
+      border-radius: 16px;
+      background: var(--soft);
+      padding: 22px 12px;
+      text-align: center;
+      width: 100%
+    }
+
+    .drop svg {
+      width: 38px;
+      height: 38px;
+      color: var(--blue)
+    }
+
+    .drop b {
+      display: block
+    }
+
+    .drop .clock {
+      font-size: 30px;
+      font-weight: 700;
+      direction: ltr
+    }
+
+    .exam {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: color-mix(in srgb, var(--c) 20%, transparent)
+    }
+
+    .exam b {
+      font-size: 12px;
+      font-weight: 500;
+      display: block
+    }
+
+    .exam small {
+      font-size: 11px;
+      color: var(--ink2)
+    }
+
+    .exam .n {
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      line-height: 1.1;
+      flex: none
+    }
+
+    .exam .n small {
+      display: block;
+      font-weight: 400
+    }
+
+    .days14 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-top: 10px
+    }
+
+    .days14 span,
+    .heat span {
+      aspect-ratio: 1;
+      border-radius: 7px;
+      background: var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      color: var(--ink2)
+    }
+
+    .days14 .y,
+    .heat .y {
+      background: var(--violet);
+      color: #fff
+    }
+
+    .days14 .t,
+    .heat .t {
+      box-shadow: 0 0 0 2px var(--teal)
+    }
+
+    .heat {
+      display: grid;
+      grid-template-columns: repeat(14, 1fr);
+      gap: 5px
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px
+    }
+
+    .stat {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px
+    }
+
+    .stat b {
+      display: block;
+      font-size: 26px;
+      color: var(--c, var(--ink));
+      line-height: 1.3
+    }
+
+    .stat small {
+      color: var(--mute)
+    }
+
+    /* subject */
+    .hero {
+      background: var(--c);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center
+    }
+
+    .hero select,
+    .hero .hbtn {
+      background: rgba(255, 255, 255, .2);
+      border: 0;
+      border-radius: 10px;
+      padding: 5px 12px;
+      color: #fff;
+      font-size: 12px
+    }
+
+    .hero option {
+      color: #000
+    }
+
+    .scroll {
+      overflow-x: auto
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px
+    }
+
+    th {
+      font-size: 11px;
+      color: var(--mute);
+      font-weight: 500;
+      padding: 8px;
+      text-align: center
+    }
+
+    td {
+      padding: 7px 8px;
+      border-top: 1px solid var(--line);
+      text-align: center
+    }
+
+    .chk {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 2px solid var(--line);
+      display: inline-grid;
+      place-items: center;
+      color: transparent
+    }
+
+    .chk.on {
+      background: var(--c, var(--teal));
+      border-color: var(--c, var(--teal));
+      color: #fff
+    }
+
+    .chk.due {
+      border-color: var(--bad)
+    }
+
+    .chk:disabled {
+      opacity: .35;
+      cursor: not-allowed
+    }
+
+    .und button {
+      width: 11px;
+      height: 20px;
+      border-radius: 4px;
+      background: var(--line);
+      margin: 0 1px;
+      vertical-align: middle
+    }
+
+    .und button.on {
+      background: var(--violet)
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical
+    }
+
+    /* schedule */
+    .week {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(112px, 1fr));
+      gap: 8px;
+      overflow-x: auto
+    }
+
+    .day {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 8px;
+      min-height: 190px
+    }
+
+    .day h3 {
+      font-size: 12px;
+      text-align: center;
+      padding: 4px;
+      border-radius: 8px;
+      margin-bottom: 8px
+    }
+
+    .day.now h3 {
+      background: var(--navy);
+      color: #fff
+    }
+
+    .slot {
+      border-radius: 10px;
+      padding: 7px 9px;
+      background: color-mix(in srgb, var(--c) 18%, transparent);
+      border-inline-start: 3px solid var(--c);
+      margin-bottom: 6px;
+      font-size: 11px;
+      position: relative
+    }
+
+    .slot button {
+      position: absolute;
+      inset-inline-end: 3px;
+      top: 3px;
+      font-size: 14px;
+      line-height: 1;
+      color: var(--mute);
+      padding: 2px
+    }
+
+    .member-ava{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--soft);display:inline-grid;place-items:center;color:var(--blue);font-weight:700;flex:none;margin-inline:4px}.member-ava.fallback{display:inline-grid}.room-admin{border-inline-start:4px solid var(--blue)}.inline-form,.timer-custom{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.inline-form .field,.timer-custom .field{flex:1;min-width:150px}
+
+    .timer {
+      font-size: 76px;
+      font-weight: 700;
+      direction: ltr;
+      text-align: center;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      inset-inline-end: 24px;
+      background: var(--navy);
+      color: #fff;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s;
+      z-index: 50
+    }
+
+    .toast.show {
+      opacity: 1
+    }
+
+    .nav .grp {
+      display: block;
+      font-size: 10px;
+      letter-spacing: .04em;
+      opacity: .55;
+      padding: 10px 22px 2px
+    }
+
+    .nav button {
+      padding-block: 6px
+    }
+
+    .goals {
+      display: grid;
+      grid-template-columns: 150px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center
+    }
+
+    .ring {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: conic-gradient(var(--teal) calc(var(--p)*1%), var(--line) 0);
+      display: grid;
+      place-items: center;
+      margin: auto
+    }
+
+    .ring div {
+      width: 108px;
+      height: 108px;
+      border-radius: 50%;
+      background: var(--card);
+      display: grid;
+      place-content: center;
+      text-align: center;
+      font-size: 26px;
+      font-weight: 700
+    }
+
+    .ring small {
+      display: block;
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--mute)
+    }
+
+    .goal {
+      display: grid;
+      grid-template-columns: 110px minmax(0, 1fr) 84px;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 12px
+    }
+
+    .goal input {
+      width: 100%;
+      padding: 4px 8px
+    }
+
+    .hello {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap
+    }
+
+    .hello b {
+      font-size: 19px;
+      display: block
+    }
+
+    .hello small {
+      opacity: .8
+    }
+
+    .detail td {
+      text-align: start;
+      background: var(--soft)
+    }
+
+    .detail .fields {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px
+    }
+
+    .detail textarea {
+      min-height: 70px
+    }
+
+    .detail label,
+    .form label {
+      font-size: 11px;
+      color: var(--mute);
+      display: block
+    }
+
+    .detail .fields input {
+      width: 100%;
+      background: var(--card)
+    }
+
+    .detail .fields textarea {
+      background: var(--card)
+    }
+
+    .note {
+      display: flex;
+      flex-direction: column;
+      gap: 6px
+    }
+
+    .note p {
+      white-space: pre-wrap;
+      word-break: break-word;
+      max-height: 160px;
+      overflow: auto
+    }
+
+    .note .acts {
+      display: flex;
+      gap: 4px;
+      margin-top: auto;
+      justify-content: flex-end
+    }
+
+    @media(max-width:1180px) {
+      .home {
+        grid-template-columns: 1fr
+      }
+
+      .folders {
+        grid-template-columns: repeat(3, 1fr)
+      }
+    }
+
+    .more {
+      display: none
+    }
+
+    @media(max-width:860px) {
+      body {
+        padding: 0 0 calc(64px + env(safe-area-inset-bottom));
+        background: var(--bg)
+      }
+
+      .shell {
+        display: block;
+        border-radius: 0;
+        min-height: 100vh
+      }
+
+      main {
+        padding: 12px
+      }
+
+      .side {
+        position: fixed;
+        inset: auto 0 0 0;
+        top: auto;
+        z-index: 40;
+        height: auto;
+        max-height: 80vh;
+        border-radius: 18px 18px 0 0 !important;
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom));
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr))
+      }
+
+      .me,
+      .nav .grp,
+      .side:not(.open) .nav button:not(.tab) {
+        display: none
+      }
+
+      .side .nav,
+      .side .foot {
+        display: contents
+      }
+
+      .side:not(.open) .nav button.tab,
+      .more {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        font-size: 10px;
+        padding: 8px 2px;
+        text-align: center;
+        position: relative;
+        min-height: 54px
+      }
+
+      .side.open {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        overflow-y: auto;
+        gap: 4px;
+        padding-top: 12px
+      }
+
+      .side.open .nav button,
+      .side.open .more {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 11px;
+        padding: 12px 4px;
+        text-align: center;
+        position: relative;
+        border-radius: 12px
+      }
+
+      .nav button.on,
+      [dir=ltr] .nav button.on {
+        box-shadow: none;
+        border-radius: 12px
+      }
+
+      .badge {
+        position: absolute;
+        top: 4px;
+        inset-inline-end: 16%
+      }
+
+      .toast {
+        bottom: 80px
+      }
+
+      .tiles,
+      .stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .folders {
+        grid-template-columns: repeat(2, minmax(0, 1fr))
+      }
+
+      .folder.ghost {
+        min-height: 70px
+      }
+
+      .cols {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .goals,
+      .detail .fields {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .goal {
+        grid-template-columns: 90px minmax(0, 1fr) 74px
+      }
+
+      .form>* {
+        flex: 1 1 100%
+      }
+
+      input,
+      select,
+      textarea {
+        font-size: 16px !important
+      }
+
+      .chips button,
+      .btn {
+        min-height: 40px
+      }
+
+      .icbtn {
+        padding: 9px
+      }
+
+      .chk {
+        width: 36px;
+        height: 36px
+      }
+
+      .week {
+        grid-template-columns: minmax(0, 1fr)
+      }
+
+      .day {
+        min-height: 0
+      }
+
+      .heat {
+        grid-template-columns: repeat(7, 1fr)
+      }
+
+      .und button {
+        width: 20px;
+        height: 28px
+      }
+
+      .stackt {
+        min-width: 0
+      }
+
+      .stackt thead {
+        display: none
+      }
+
+      .stackt,
+      .stackt tbody {
+        display: block
+      }
+
+      .stackt tr {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px;
+        margin-bottom: 10px
+      }
+
+      .stackt td {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        border: 0;
+        padding: 0;
+        width: auto !important;
+        min-width: 0
+      }
+
+      .stackt td[data-l]::before {
+        content: attr(data-l);
+        font-size: 10px;
+        color: var(--mute)
+      }
+
+      .stackt td.full {
+        grid-column: 1/-1;
+        align-items: stretch;
+        text-align: start
+      }
+
+      .stackt input[type=date] {
+        width: 100%;
+        padding: 6px 4px
+      }
+
+      .stackt tr.detail {
+        display: block;
+        margin-top: -6px
+      }
+
+      .stackt tr.detail td {
+        display: block
+      }
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+      * {
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <svg style="display:none">
+    <symbol id="home" viewBox="0 0 24 24">
+      <path d="M3 11l9-8 9 8M5 10v10h14V10" />
+    </symbol>
+    <symbol id="book" viewBox="0 0 24 24">
+      <path d="M4 19V5a2 2 0 012-2h14v18H6a2 2 0 010-4h14" />
+    </symbol>
+    <symbol id="repeat" viewBox="0 0 24 24">
+      <path d="M17 2l4 4-4 4M3 11v-1a4 4 0 014-4h14M7 22l-4-4 4-4M21 13v1a4 4 0 01-4 4H3" />
+    </symbol>
+    <symbol id="lab" viewBox="0 0 24 24">
+      <path d="M9 3h6M10 3v6L4 20h16L14 9V3M7 15h10" />
+    </symbol>
+    <symbol id="cal" viewBox="0 0 24 24">
+      <path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4" />
+    </symbol>
+    <symbol id="clock" viewBox="0 0 24 24">
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l3 2M9 2h6" />
+    </symbol>
+    <symbol id="flag" viewBox="0 0 24 24">
+      <path d="M5 22V4h13l-3 4 3 4H5" />
+    </symbol>
+    <symbol id="task" viewBox="0 0 24 24">
+      <path d="M9 11l3 3 8-8M20 12v8H4V4h11" />
+    </symbol>
+    <symbol id="chart" viewBox="0 0 24 24">
+      <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+    </symbol>
+    <symbol id="note" viewBox="0 0 24 24">
+      <path d="M14 3H5v18h14V8zM14 3v5h5M8 13h8M8 17h5" />
+    </symbol>
+    <symbol id="gear" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" />
+    </symbol>
+    <symbol id="moon" viewBox="0 0 24 24">
+      <path d="M21 13A9 9 0 1111 3a7 7 0 0010 10z" />
+    </symbol>
+    <symbol id="search" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="7" />
+      <path d="M21 21l-5-5" />
+    </symbol>
+    <symbol id="check" viewBox="0 0 24 24">
+      <path d="M20 6L9 17l-5-5" />
+    </symbol>
+    <symbol id="plus" viewBox="0 0 24 24">
+      <path d="M12 5v14M5 12h14" />
+    </symbol>
+    <symbol id="trash" viewBox="0 0 24 24">
+      <path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14" />
+    </symbol>
+    <symbol id="edit" viewBox="0 0 24 24">
+      <path d="M4 20h4L19 9l-4-4L4 16z" />
+    </symbol>
+  </svg>
+
+  <div class="shell">
+    <aside class="side">
+      <div class="me">
+        <div class="ava" data-act="avatar" tabindex="0" role="button" id="ava">أ</div>
+        <b id="meName"></b><small id="meSub"></small>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="nav foot" id="foot"></div>
+      <button class="more" data-act="more" id="moreBtn" aria-expanded="false"></button>
+    </aside>
+    <main>
+      <div class="top">
+        <label class="search"><svg class="i">
+            <use href="#search" />
+          </svg><input id="q" type="search" autocomplete="off"></label>
+        <button class="lang" data-act="lang" id="langBtn"></button>
+        <div class="results" id="results" hidden></div>
+      </div>
+      <div id="view"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <input type="file" id="imgFile" accept="image/*" hidden>
+  <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+
+  <script type="module" src="studyos-cloud.js"></script>
+
+  <script>
+    const KEY = 'studyos_s2';
+    let LANG = 'ar';
+    const T = (ar, en) => LANG === 'en' ? en : ar;
+    const L = (ar, en) => ar.map((x, i) => ({ toString: () => T(x, en[i]) }));
+    const NAMES = L(['هندسة البرمجيات المتقدمة', 'مناهج البحث العلمي', 'دراسة الجدوى وإدارة المشاريع', 'تفاعل الإنسان والحاسوب', 'الذكاء الاصطناعي AI', 'التقنيات والبرمجيات مفتوحة المصدر', 'إدارة الملفات الافتراضية'],
+      ['Advanced Software Engineering', 'Scientific Research Methods', 'Feasibility Study & Project Management', 'Human–Computer Interaction', 'Artificial Intelligence (AI)', 'Open-Source Technologies & Software', 'Virtual File Management']);
+    const COLORS = ['#6a5cf0', '#009fae', '#de6a9b', '#1f6bd6', '#d9772b', '#2e9a68', '#8d4fbf'];
+    const TAGS = L(['هب', 'بح', 'جد', 'تف', 'AI', 'مص', 'مف'], ['SE', 'RM', 'PM', 'HCI', 'AI', 'OS', 'VF']);
+    const REVN = L(['24 ساعة', '3 أيام', 'أسبوع'], ['24 hours', '3 days', '1 week']);
+    const REV = [1, 3, 7].map((d, i) => ({ n: REVN[i], d }));
+    const DAYS = L(['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'], ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']);
+    const STL = L(['لم يبدأ', 'شغال فيه', 'اتسلّم'], ['Not started', 'In progress', 'Submitted']);
+    const ST = { todo: STL[0], doing: STL[1], done: STL[2] };
+    const TYPES = { final: ['امتحان نهائي', 'Final exam'], mid: ['امتحان نصفي', 'Midterm'], quiz: ['اختبار قصير', 'Quiz'], practical: ['امتحان عملي', 'Practical exam'] };
+    const typeName = k => TYPES[k] ? T(...TYPES[k]) : k;
+    const PAGEN = L(['الرئيسية', 'المواد', 'المراجعة', 'اللابات', 'الجدول', 'مؤقت التركيز', 'الامتحانات', 'المهام', 'الأداء', 'الملاحظات', 'الإعدادات'], ['Home', 'Subjects', 'Review', 'Labs', 'Schedule', 'Focus timer', 'Exams', 'Tasks', 'Performance', 'Notes', 'Settings']);
+    const GROUPS = [[['الدراسة', 'Study'], [0, 1, 2, 3, 5]], [['التخطيط', 'Planning'], [4, 7, 6]], [['التحليل', 'Analytics'], [8, 9]]];
+    const LST = { new: ['لم تبدأ', 'Not started'], studying: ['قيد الدراسة', 'Studying'], done: ['مكتملة', 'Completed'], revise: ['تحتاج مراجعة', 'Needs revision'] };
+    const GOALS = { lec: ['المحاضرات', 'Lectures'], rev: ['المراجعات', 'Reviews'], min: ['دقائق التركيز', 'Focus minutes'], lab: ['اللابات', 'Labs'] };
+    const PAGES = [['home', 'home'], ['subjects', 'book'], ['review', 'repeat'], ['labs', 'lab'], ['schedule', 'cal'], ['focus', 'clock'], ['exams', 'flag'], ['tasks', 'task'], ['progress', 'chart'], ['notes', 'note'], ['settings', 'gear']].map((p, i) => [p[0], PAGEN[i], p[1]]);
+
+    /* ---------- state ---------- */
+    const lec = () => ({ att: null, r: [null, null, null], und: 0, title: '', link: '', st: 'new', note: '', q: '' });
+    const fresh = () => ({ v: 1, theme: 'light', lang: 'ar', avatar: '', subs: NAMES.map(() => ({ w: 3, star: false, note: '', lecs: Array.from({ length: 10 }, lec) })), tasks: [], labs: [], exams: [], slots: [], sessions: [], days: [], timer: null, backup: null, notes: [], goals: { day: { lec: 2, rev: 4, min: 90, lab: 1 }, week: { lec: 10, rev: 20, min: 500, lab: 3 } }, last: null });
+    const isDate = x => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+    const str = (x, n = 500) => String(x ?? '').slice(0, n);
+    const num = (x, a, b, d) => Number.isFinite(+x) ? Math.min(b, Math.max(a, +x)) : d;
+    const sid = x => Math.floor(num(x, 0, 39, 0));
+    /* every stored or imported value passes through here */
+    function clean(o) {
+      const s = fresh(); if (!o || !Array.isArray(o.subs)) return s;
+      const arr = x => Array.isArray(x) ? x.filter(v => v && typeof v === 'object') : [];
+      const day = x => isDate(x) ? x : null;
+      s.theme = o.theme === 'dark' ? 'dark' : 'light';
+      s.lang = o.lang === 'en' ? 'en' : 'ar';
+      s.avatar = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.avatar) ? o.avatar : '';
+      s.subs.forEach((d, i) => {
+        const x = o.subs[i]; if (!x) return; d.w = num(x.w, 1, 5, 3); d.star = !!x.star; d.note = str(x.note, 20000);
+        if (Array.isArray(x.lecs) && x.lecs.length) d.lecs = x.lecs.slice(0, 40).map(l => ({ att: day(l?.att), r: [0, 1, 2].map(k => day(l?.r?.[k])), und: num(l?.und, 0, 5, 0), title: str(l?.title, 200), link: str(l?.link, 1000), st: LST[l?.st] ? l.st : 'new', note: str(l?.note, 10000), q: str(l?.q, 10000) }));
+      });
+      const id = x => num(x, 1, 9e15, 1);
+      s.tasks = arr(o.tasks).map(t => ({ id: id(t.id), text: str(t.text), p: ['high', 'med', 'low'].includes(t.p) ? t.p : 'med', due: day(t.due), s: t.s === '' || t.s == null ? '' : sid(t.s), done: !!t.done }));
+      s.labs = arr(o.labs).map(t => ({ id: id(t.id), s: sid(t.s), title: str(t.title), due: day(t.due), st: ST[t.st] ? t.st : 'todo', note: str(t.note, 2000), doneAt: day(t.doneAt) }));
+      s.exams = arr(o.exams).filter(e => isDate(e.date)).map(e => ({ id: id(e.id), s: sid(e.s), type: str(e.type, 30), date: e.date, upto: Math.floor(num(e.upto, 0, 40, 0)) }));
+      s.slots = arr(o.slots).map(e => ({ id: id(e.id), s: sid(e.s), day: Math.floor(num(e.day, 0, 6, 0)), time: /^\d\d:\d\d$/.test(e.time) ? e.time : '18:00', min: num(e.min, 5, 600, 45) }));
+      s.sessions = arr(o.sessions).filter(e => isDate(e.d)).map(e => ({ d: e.d, s: sid(e.s), m: num(e.m, 1, 600, 1) }));
+      s.days = (Array.isArray(o.days) ? o.days : []).filter(isDate);
+      const t = o.timer; if (t && typeof t === 'object') s.timer = { s: sid(t.s), total: num(t.total, 60, 10800, 1500), left: num(t.left, 0, 10800, 1500), end: t.end ? num(t.end, 0, 9e15, null) : null };
+      s.backup = day(o.backup);
+      if (Array.isArray(o.notes)) s.notes = arr(o.notes).map(n => ({ id: id(n.id), s: sid(n.s), li: n.li == null ? null : Math.floor(num(n.li, 0, 39, 0)), title: str(n.title, 200), body: str(n.body, 20000), tags: (Array.isArray(n.tags) ? n.tags : []).map(x => str(x, 30)).filter(Boolean).slice(0, 10), pin: !!n.pin }));
+      else s.subs.forEach((d, i) => { if (d.note.trim()) { s.notes.push({ id: i + 1, s: i, li: null, title: 'ملاحظات المادة', body: d.note, tags: [], pin: false }) } });
+      s.subs.forEach(d => d.note = '');
+      for (const p of ['day', 'week']) for (const k in GOALS) s.goals[p][k] = Math.floor(num(o.goals?.[p]?.[k], 0, 9999, s.goals[p][k]));
+      s.last = o.last == null ? null : sid(o.last);
+      return s;
+    }
+    let S = fresh(), canStore = true;
+    try { S = clean(JSON.parse(localStorage.getItem(KEY))) } catch (e) { canStore = false }
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); canStore = true } catch (e) { canStore = false; toast(T('المتصفح ما قدر يحفظ. صدّر نسخة احتياطية', 'The browser could not save. Export a backup')) } }
+
+    /* ---------- helpers ---------- */
+    const $ = q => document.querySelector(q);
+    const esc = x => String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ic = n => `<svg class="i"><use href="#${n}"/></svg>`;
+    const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; /* local time, not UTC */
+    const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) };
+    const today = () => iso(new Date());
+    const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return iso(d) };
+    const diff = (a, b) => Math.round((parse(b) - parse(a)) / 864e5);
+    const fmt = s => parse(s).toLocaleDateString(T('ar-EG-u-nu-latn', 'en-GB'), { day: 'numeric', month: 'short' });
+    const todayIdx = () => (new Date().getDay() + 1) % 7;
+    const uid = () => Date.now() * 100 + Math.floor(Math.random() * 100);
+    const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+    // Short total-time format: minutes below one hour, decimal hours above it.
+    const studyTime = m => { const min = Math.max(0, Math.round(+m || 0)); return min < 60 ? min + T('د', ' min') : (min / 60).toFixed(1).replace(/\.0$/, '') + T('س', 'h'); };
+    const col = i => `style="--c:${COLORS[i]}"`;
+    const bar = (p, i) => `<div class="bar" ${i === undefined ? '' : col(i)}><i style="width:${p}%"></i></div>`;
+    const empty = (t, s) => `<div class="empty"><b>${t}</b>${s}</div>`;
+    const subOpts = sel => NAMES.map((n, i) => `<option value="${i}" ${sel === i ? 'selected' : ''}>${n}</option>`).join('');
+    let toastT; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200) }
+    const active = () => { if (!S.days.includes(today())) { S.days.push(today()); S.days.sort() } };
+
+    function stats(i) {
+      const l = S.subs[i].lecs, a = l.filter(x => x.att).length, done = l.filter(x => x.att && x.r.every(Boolean)).length,
+        revs = l.reduce((n, x) => n + (x.att ? x.r.filter(Boolean).length : 0), 0), und = l.filter(x => x.und);
+      return { total: l.length, a, done, revs, pct: pct(revs, l.length * 3), und: und.length ? und.reduce((n, x) => n + x.und, 0) / und.length : 0 };
+    }
+    function totals() { return NAMES.map((_, i) => stats(i)).reduce((t, x) => ({ total: t.total + x.total, a: t.a + x.a, done: t.done + x.done, revs: t.revs + x.revs }), { total: 0, a: 0, done: 0, revs: 0 }) }
+    /* a review stays due until it is done: it never drops off */
+    function dues() {
+      const out = [];
+      S.subs.forEach((s, si) => s.lecs.forEach((l, li) => {
+        if (!l.att) return;
+        REV.forEach((r, k) => { const late = diff(add(l.att, r.d), today()); if (!l.r[k] && late >= 0) out.push({ si, li, k, late }) })
+      }));
+      return out.sort((a, b) => b.late - a.late || S.subs[b.si].w - S.subs[a.si].w);
+    }
+    function streak() {
+      const set = new Set(S.days); let d = set.has(today()) ? today() : add(today(), -1), n = 0;
+      while (set.has(d)) { n++; d = add(d, -1) }
+      let best = 0, run = 0, prev; S.days.forEach(x => { run = prev && diff(prev, x) === 1 ? run + 1 : 1; best = Math.max(best, run); prev = x });
+      return { n, best };
+    }
+    const upcoming = () => S.exams.filter(e => e.date >= today()).sort((a, b) => a.date.localeCompare(b.date));
+    const weekMin = i => S.sessions.filter(x => x.d >= add(today(), -6) && (i === undefined || x.s === i)).reduce((n, x) => n + x.m, 0);
+
+    const got = (period) => {
+      const from = period === 'week' ? add(today(), -6) : today(), in_ = d => d && d >= from && d <= today(), l = S.subs.flatMap(x => x.lecs);
+      return {
+        lec: l.filter(x => in_(x.att)).length, rev: l.reduce((n, x) => n + x.r.filter(in_).length, 0),
+        min: S.sessions.filter(x => in_(x.d)).reduce((n, x) => n + x.m, 0), lab: S.labs.filter(x => x.st === 'done' && in_(x.doneAt)).length
+      }
+    };
+    const nextExam = i => upcoming().find(e => e.s === i);
+    /* lateness + weak understanding + subject difficulty + exam closeness */
+    function smart() {
+      return dues().map(x => {
+        const l = S.subs[x.si].lecs[x.li], e = nextExam(x.si), n = e ? diff(today(), e.date) : null;
+        const score = Math.min(x.late, 14) + (l.und ? (5 - l.und) * 3 : 6) + S.subs[x.si].w * 2 + (n !== null && n <= 14 ? (15 - n) * 2 : 0);
+        const why = []; if (x.late) why.push(T('متأخرة ' + x.late + ' يوم', x.late + ' days late')); if (l.und && l.und <= 2) why.push(T('فهمك ليها ضعيف', 'low understanding'));
+        if (S.subs[x.si].w >= 4) why.push(T('مادة صعبة', 'hard subject')); if (n !== null && n <= 14) why.push(T('امتحانها بعد ' + n + ' يوم', 'exam in ' + n + ' days'));
+        return { ...x, score, why }
+      }).sort((a, b) => b.score - a.score);
+    }
+    const lecName = (i, li) => { const t = S.subs[i].lecs[li]?.title; return T('محاضرة', 'Lecture') + ' ' + (li + 1) + (t ? ' — \u2068' + esc(t) + '\u2069' : '') };
+    const noteCard = n => `<div class="card note" ${col(n.s)}><p style="max-height:none;border-inline-start:4px solid var(--c);padding-inline-start:8px"><b>${n.pin ? '📌 ' : ''}${esc(n.title)}</b></p>
+<small>${NAMES[n.s]}${n.li !== null && S.subs[n.s].lecs[n.li] ? ' · ' + lecName(n.s, n.li) : ''}</small><p>${esc(n.body)}</p>
+<div>${n.tags.map(t => `<span class="pill">#${esc(t)}</span> `).join('')}</div>
+<div class="acts"><button class="icbtn" data-act="pin" data-id="${n.id}" aria-label="${T('تثبيت', 'Pin')}">📌</button><button class="icbtn" data-act="noteEdit" data-id="${n.id}" aria-label="${T('تعديل', 'Edit')}">${ic('edit')}</button><button class="icbtn" data-act="del" data-list="notes" data-id="${n.id}" aria-label="${T('حذف', 'Delete')}">${ic('trash')}</button></div></div>`;
+    const sortNotes = a => [...a].sort((x, y) => y.pin - x.pin || y.id - x.id);
+
+    /* ---------- shared pieces ---------- */
+    const dueRow = x => `<div class="item"><span class="ico" ${col(x.si)}>${TAGS[x.si]}</span>
+<div class="grow"><b>${NAMES[x.si]}</b><small>${T('محاضرة', 'Lecture')} ${x.li + 1} · ${T('مراجعة', 'review')}: ${REV[x.k].n}</small></div>
+<span class="pill ${x.late ? 'bad' : 'warn'}">${x.late ? T('متأخرة ' + x.late + ' يوم', x.late + 'd late') : T('مستحقة اليوم', 'Due today')}</span>
+<button class="btn soft" data-act="rev" data-si="${x.si}" data-li="${x.li}" data-k="${x.k}">${ic('check')}${T('راجعتها', 'Reviewed')}</button></div>`;
+    const dueText = (d, done) => { if (!d) return ''; const n = diff(today(), d); const c = done ? '' : n < 0 ? 'bad' : n <= 2 ? 'warn' : ''; return `<span class="pill ${c}">${n === 0 ? T('اليوم', 'Today') : n === 1 ? T('بكرة', 'Tomorrow') : !done && n < 0 ? T('متأخر ' + (-n) + ' يوم', (-n) + 'd late') : fmt(d)}</span>` };
+    const taskRow = t => `<div class="item ${t.done ? 'done' : ''}">
+<button class="chk ${t.done ? 'on' : ''}" data-act="taskDone" data-id="${t.id}" aria-label="${T('إنجاز', 'Done')}">${ic('check')}</button>
+<div class="grow"><b>${esc(t.text)}</b><small>${t.s === '' ? T('عام', 'General') : NAMES[t.s]}</small></div>
+<span class="pill ${{ high: 'bad', med: 'warn', low: 'ok' }[t.p]}">${{ high: T('عالية', 'High'), med: T('متوسطة', 'Medium'), low: T('منخفضة', 'Low') }[t.p]}</span>${dueText(t.due, t.done)}
+<button class="icbtn" data-act="taskEdit" data-id="${t.id}" aria-label="${T('تعديل', 'Edit')}">${ic('edit')}</button>
+<button class="icbtn" data-act="del" data-list="tasks" data-id="${t.id}" aria-label="${T('حذف', 'Delete')}">${ic('trash')}</button></div>`;
+    const labRow = t => `<div class="item ${t.st === 'done' ? 'done' : ''}"><span class="ico" ${col(t.s)}>${ic('lab')}</span>
+<div class="grow"><b>${esc(t.title)}</b><small>${NAMES[t.s]}${t.note ? ' · ' + esc(t.note) : ''}</small></div>${dueText(t.due, t.st === 'done')}
+<select class="field" data-change="labSt" data-id="${t.id}" aria-label="${T('حالة اللاب', 'Lab status')}">${Object.entries(ST).map(([k, v]) => `<option value="${k}" ${t.st === k ? 'selected' : ''}>${v}</option>`).join('')}</select>
+<button class="icbtn" data-act="del" data-list="labs" data-id="${t.id}" aria-label="${T('حذف', 'Delete')}">${ic('trash')}</button></div>`;
+    const labForm = fixed => `<form class="form" data-form="lab">
+${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` : `<input type="hidden" name="s" value="${fixed}">`}
+<input class="field wide" name="title" placeholder="${T('اسم اللاب أو رقمه', 'Lab name or number')}" required>
+<input class="field" type="date" name="due" aria-label="${T('موعد التسليم', 'Due date')}">
+<input class="field wide" name="note" placeholder="${T('ملاحظة أو رابط (اختياري)', 'Note or link (optional)')}">
+<button class="btn">${ic('plus')}${T('أضف لاب', 'Add lab')}</button></form>`;
+    const tile = i => {
+      const x = stats(i); return `<button class="tile" ${col(i)} data-act="open" data-s="${i}">
+<span class="row"><span class="dot">${TAGS[i]}</span><span>${S.subs[i].star ? '<span style="color:#ffe94d;font-size:20px">★</span>' : ''}</span></span>
+<b>${NAMES[i]}</b><small>${T('حضور', 'Attended')} ${x.a}/${x.total} · ${T('إنجاز', 'done')} ${x.pct}%</small>${bar(x.pct)}</button>`
+    };
+
+    /* ---------- pages ---------- */
+    let page = 'home', subject = 0, taskFilter = 'open', labFilter = 'all', chartMode = 'both', period = 'day', editGoals = false, openLec = null, examId = null, editNote = null, noteQ = '', noteSub = 'all';
+    const V = {};
+    V.home = () => {
+      const d = dues(), t = totals(), k = streak(), open = S.tasks.filter(x => !x.done), slots = S.slots.filter(x => x.day === todayIdx()).sort((a, b) => a.time.localeCompare(b.time));
+      const labs = S.labs.filter(x => x.st !== 'done').length, p = pct(t.revs, t.total * 3), set = new Set(S.days);
+      const folders = [['review', 'repeat', PAGEN[2], d.length + T(' مستحقة', ' due'), 0], ['tasks', 'task', PAGEN[7], open.length + T(' مفتوحة', ' open'), 1], ['labs', 'lab', PAGEN[3], labs + T(' ما اتسلّمت', ' pending'), 2], ['notes', 'note', PAGEN[9], S.notes.length + T(' ملاحظة', ' notes'), 3]];
+      const h = new Date().getHours(), hello = h < 5 ? T('لسه صاحي؟', 'Still up?') : h < 12 ? T('صباح الخير', 'Good morning') : h < 17 ? T('مرحباً', 'Welcome back') : T('مساء الخير', 'Good evening');
+      const g = S.goals[period], v = got(period), keys = Object.keys(GOALS).filter(x => g[x] > 0), gp = keys.length ? Math.round(keys.reduce((n, x) => n + Math.min(1, v[x] / g[x]), 0) / keys.length * 100) : 0;
+      const lim = [...S.labs.filter(x => x.st !== 'done' && x.due).map(x => [x.due, x.title, 'labs', 'lab', x.s]), ...S.tasks.filter(x => !x.done && x.due).map(x => [x.due, x.text, 'tasks', 'task', x.s])].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 4);
+      const best = smart()[0];
+      return `<div class="home"><div>
+  <div class="hello"><div><b>${hello}${T('، أشرف', ', Ashraf')}</b><small>${d.length ? T('عندك ' + d.length + ' مراجعة مستحقة', d.length + ' reviews are due') : T('ما عندك مراجعات متأخرة', 'No reviews waiting')}</small></div>
+    ${S.last !== null ? `<button class="btn" data-act="open" data-s="${S.last}">${T('تابع المذاكرة', 'Continue studying')}: ${NAMES[S.last]}</button>` : ''}</div>
+  ${best ? `<div class="item" style="margin-bottom:14px"><span class="ico" ${col(best.si)}>${TAGS[best.si]}</span><div class="grow"><small>${T('ابدأ بدي', 'Start with this')}</small><b>${NAMES[best.si]} · ${lecName(best.si, best.li)}</b><small>${best.why.join(' · ')}</small></div><button class="btn soft" data-act="openLec" data-s="${best.si}" data-li="${best.li}">${T('افتحها', 'Open')}</button></div>` : ''}
+  <h2>${period === 'day' ? T('أهداف اليوم', 'Today’s goals') : T('أهداف آخر 7 أيام', 'Goals, last 7 days')}<button class="link" data-act="editGoals">${editGoals ? T('تم', 'Done') : T('عدّل الأهداف', 'Edit goals')}</button></h2>
+  <div class="card"><div class="chips">${[['day', T('يومي', 'Daily')], ['week', T('أسبوعي', 'Weekly')]].map(m => `<button class="${period === m[0] ? 'on' : ''}" data-act="period" data-p="${m[0]}">${m[1]}</button>`).join('')}</div>
+  <div class="goals"><div class="ring" style="--p:${gp}"><div>${gp}%<small>${T('الإنجاز', 'complete')}</small></div></div><div>
+  ${Object.entries(GOALS).map(([x, n]) => `<div class="goal"><span>${T(...n)}</span>${bar(g[x] ? Math.min(100, pct(v[x], g[x])) : 0)}${editGoals ? `<input class="field" type="number" min="0" max="9999" value="${g[x]}" data-change="goal" data-k="${x}" aria-label="${T(...n)}">` : `<span dir="ltr">${v[x]} / ${g[x]}</span>`}</div>`).join('')}</div></div></div>
+  ${lim.length ? `<h2>${T('مواعيد قريبة', 'Upcoming deadlines')}</h2><div class="stack">${lim.map(x => `<div class="item"><span class="ico" ${x[4] === '' ? '' : col(x[4])}>${ic(x[3])}</span><div class="grow"><b>${esc(x[1])}</b><small>${x[4] === '' ? T('عام', 'General') : NAMES[x[4]]}</small></div>${dueText(x[0], false)}<button class="btn soft" data-act="go" data-p="${x[2]}">${T('عرض', 'View')}</button></div>`).join('')}</div>` : ''}
+  <h2>${T('موادك', 'Your subjects')}</h2><div class="tiles">${NAMES.map((_, i) => tile(i)).join('')}
+    <button class="tile ghost" data-act="go" data-p="progress">${ic('chart')}<span>${T('تقرير الأداء', 'Performance report')}</span></button></div>
+  <h2>${T('الوصول السريع', 'Quick access')}</h2><div class="folders">${folders.map(f => `<button class="folder" ${col(f[4])} data-act="go" data-p="${f[0]}">${ic(f[1])}<b>${f[2]}</b><small>${f[3]}</small></button>`).join('')}
+    <button class="folder ghost" data-act="go" data-p="tasks" aria-label="${T('مهمة جديدة', 'New task')}">${ic('plus')}</button></div>
+  ${slots.length ? `<h2>${T('جدول اليوم', 'Today’s schedule')}</h2><div class="stack">${slots.map(x => `<div class="item"><span class="ico" ${col(x.s)}>${TAGS[x.s]}</span><div class="grow"><b>${NAMES[x.s]}</b><small>${x.time} · ${x.min} ${T('دقيقة', 'min')}</small></div><button class="btn soft" data-act="startFor" data-s="${x.s}" data-min="${x.min}">${T('ابدأ', 'Start')}</button></div>`).join('')}</div>` : ''}
+  <h2>${T('مراجعات اليوم', 'Today’s reviews')} ${d.length > 4 ? '<button class="link" data-act="go" data-p="review">' + T('عرض الكل', 'View all') + ' (' + d.length + ')</button>' : ''}</h2>
+  <div class="stack">${d.slice(0, 4).map(dueRow).join('') || empty(T('ما عندك مراجعات مستحقة', 'No reviews due'), T('سجّل حضور محاضرة من صفحة المادة، والموقع بيذكرك تراجعها', 'Mark a lecture as attended and you will be reminded to review it'))}</div>
+  </div>
+  <div class="panel">
+    <button class="drop" data-act="go" data-p="focus">${ic('clock')}${S.timer ? `<b class="clock" data-clock>${clock()}</b><small>${NAMES[S.timer.s]}</small>` : `<b>${T('ابدأ جلسة تركيز', 'Start a focus session')}</b><small>${studyTime(weekMin())} ${T('في آخر 7 أيام', 'in the last 7 days')}</small>`}</button>
+    <div class="box"><b>${T('إنجاز الترم', 'Semester progress')}</b> <span style="float:inline-end;color:var(--teal);font-weight:600">${p}%</span>
+      <p><small>${t.revs} ${T('من', 'of')} ${t.total * 3} ${T('مراجعة', 'reviews')}</small></p>${bar(p)}</div>
+    <div class="box"><b>🔥 ${k.n} ${T('يوم متواصل', 'day streak')}</b><p><small>${T('أطول سلسلة', 'Longest streak')}: ${k.best}</small></p>
+      <div class="days14">${Array.from({ length: 14 }, (_, i) => { const x = add(today(), i - 13); return `<span class="${set.has(x) ? 'y' : ''} ${i === 13 ? 't' : ''}" title="${fmt(x)}">${parse(x).getDate()}</span>` }).join('')}</div></div>
+    <div class="box stack"><b>${T('الامتحانات القادمة', 'Upcoming exams')}</b>${upcoming().slice(0, 3).map(examChip).join('') || '<small>' + T('ما في امتحانات مسجلة', 'No exams added') + '</small>'}
+      <button class="btn soft" data-act="go" data-p="exams">${ic('plus')}${T('أضف امتحان', 'Add exam')}</button></div>
+  </div></div>`;
+    };
+    const examChip = e => { const n = diff(today(), e.date); return `<div class="exam" ${col(e.s)}><span><b>${NAMES[e.s]}</b><small>${esc(typeName(e.type))} · ${fmt(e.date)}</small></span><span class="n">${n === 0 ? T('اليوم', 'Today') : n}${n ? '<small>' + T('يوم', 'days') + '</small>' : ''}</span></div>` };
+    V.subjects = () => `<h2>${PAGEN[1]}</h2><div class="tiles">${NAMES.map((_, i) => tile(i)).join('')}</div>`;
+    V.subject = () => {
+      const i = subject, s = S.subs[i], x = stats(i), labs = S.labs.filter(l => l.s === i);
+      const notes = sortNotes(S.notes.filter(n => n.s === i));
+      return `<button class="link" data-act="go" data-p="subjects">${T('→ كل المواد', '← All subjects')}</button>
+  <div class="hero" ${col(i)}><div><h2 style="margin:0 0 4px">${NAMES[i]}</h2><p>${T('حضور', 'Attended')} ${x.a}/${x.total} · ${T('مكتملة', 'completed')} ${x.done} · ${T('إنجاز', 'done')} ${x.pct}%</p></div>
+    <div><select data-change="weight" aria-label="${T('صعوبة المادة', 'Subject difficulty')}">${[1, 2, 3, 4, 5].map(n => `<option value="${n}" ${s.w === n ? 'selected' : ''}>${T('الصعوبة', 'Difficulty')} ${n}/5</option>`).join('')}</select>
+    <button class="hbtn" data-act="star">${s.star ? T('★ مادة مميزة', '★ Starred') : T('☆ ميّزها', '☆ Star it')}</button>
+    <button class="hbtn" data-act="startFor" data-s="${i}" data-min="${s.w >= 4 ? 90 : 45}">⏱ ${T('ذاكرها', 'Study')} ${s.w >= 4 ? 90 : 45} ${T('دقيقة', 'min')}</button></div></div>
+  <div class="card scroll" ${col(i)}><table class="stackt"><thead><tr><th>${T('المحاضرة', 'Lecture')}</th><th>${T('حضور', 'Attended')}</th><th>${T('تاريخ الحضور', 'Date attended')}</th>${REV.map(r => `<th>${r.n}</th>`).join('')}<th>${T('الفهم', 'Understanding')}</th><th>${T('الحالة', 'Status')}</th></tr></thead><tbody>
+  ${s.lecs.map((l, li) => `<tr><td class="full"><button class="link" style="text-align:start" data-act="lecOpen" data-li="${li}" aria-expanded="${openLec === li}">${openLec === li ? '▾' : '＋'} ${l.title ? li + 1 + '. ' + esc(l.title) : li + 1}</button></td>
+    <td data-l="${T('حضور', 'Attended')}"><button class="chk ${l.att ? 'on' : ''}" data-act="att" data-li="${li}" aria-label="${T('حضور محاضرة', 'Attended lecture')} ${li + 1}">${ic('check')}</button></td>
+    <td data-l="${T('تاريخ الحضور', 'Date')}" style="grid-column:span 2">${l.att ? `<input type="date" class="field" value="${l.att}" max="${today()}" data-change="attDate" data-li="${li}">` : '—'}</td>
+    ${REV.map((r, k) => `<td data-l="${r.n}"><button class="chk ${l.r[k] ? 'on' : l.att && add(l.att, r.d) <= today() ? 'due' : ''}" data-act="rev" data-si="${i}" data-li="${li}" data-k="${k}" ${l.att ? '' : 'disabled'} aria-label="${r.n} ${T('محاضرة', 'lecture')} ${li + 1}" title="${l.att ? T('موعدها ', 'Due ') + fmt(add(l.att, r.d)) : T('سجّل الحضور أولاً', 'Mark attendance first')}">${ic('check')}</button></td>`).join('')}
+    <td class="und full" data-l="${T('الفهم', 'Understanding')}"><span dir="ltr">${[1, 2, 3, 4, 5].map(n => `<button class="${l.und >= n ? 'on' : ''}" data-act="und" data-li="${li}" data-n="${n}" aria-label="${T('فهم', 'Understanding')} ${n}"></button>`).join('')}</span></td>
+    <td class="full"><select class="field" data-change="lecSt" data-li="${li}" aria-label="${T('الحالة', 'Status')}">${Object.entries(LST).map(([k, v]) => `<option value="${k}" ${l.st === k ? 'selected' : ''}>${T(...v)}</option>`).join('')}</select></td></tr>
+    ${openLec === li ? `<tr class="detail"><td colspan="8"><div class="fields">
+      <label>${T('اسم المحاضرة', 'Lecture title')}<input class="field" data-lf="title" data-li="${li}" value="${esc(l.title)}" maxlength="200"></label>
+      <label>${T('رابط المحاضرة أو الملف', 'Lecture or file link')}<input class="field" type="url" dir="ltr" data-lf="link" data-li="${li}" value="${esc(l.link)}" placeholder="https://"></label>
+      <label>${T('ملاحظات المحاضرة', 'Lecture notes')}<textarea class="field" data-lf="note" data-li="${li}">${esc(l.note)}</textarea></label>
+      <label>${T('أسئلة محتاجة مراجعة', 'Questions to revisit')}<textarea class="field" data-lf="q" data-li="${li}">${esc(l.q)}</textarea></label></div>
+      <p style="margin-top:8px"><button class="btn soft" data-act="openLink" data-li="${li}">${T('افتح الرابط', 'Open link')}</button></p></td></tr>` : ''}`).join('')}
+  </tbody></table>
+  <p style="margin-top:12px"><button class="btn soft" data-act="addLec">${ic('plus')}${T('محاضرة', 'Lecture')}</button> ${s.lecs.length > 1 ? '<button class="btn soft" data-act="delLec">' + T('احذف الأخيرة', 'Remove last') + '</button>' : ''}</p></div>
+  <h2>${T('لابات المادة', 'Subject labs')}</h2>${labForm(i)}<div class="stack">${labs.map(labRow).join('') || empty(T('ما في لابات للمادة دي', 'No labs for this subject'), T('أضف أول لاب من الحقول الفوق', 'Add the first one with the fields above'))}</div>
+  <h2>${T('ملاحظات المادة', 'Subject notes')}<button class="link" data-act="newNote" data-s="${i}">${T('＋ ملاحظة جديدة', '＋ New note')}</button></h2><div class="cols">${notes.map(noteCard).join('') || empty(T('ما في ملاحظات', 'No notes yet'), T('أضف أول ملاحظة للمادة', 'Add the first note for this subject'))}</div>`;
+    };
+    V.review = () => { const d = dues(); return `<h2>${T('المراجعة المتباعدة', 'Spaced repetition')} <span class="pill">${d.length} ${T('مستحقة', 'due')}</span></h2>${d.length ? `<p style="margin-bottom:12px"><button class="btn" data-act="revAll">${ic('check')}${T('أشّر الكل', 'Mark all done')}</button></p>` : ''}<div class="stack">${d.map(dueRow).join('') || empty(T('خلصت كل المستحق', 'All caught up'), T('المراجعة الجاية بتظهر هنا في موعدها', 'The next review will appear here when it is due'))}</div>` };
+    V.labs = () => {
+      const list = S.labs.filter(l => labFilter === 'all' || l.s === +labFilter).sort((a, b) => (a.st === 'done') - (b.st === 'done') || (a.due || '9999').localeCompare(b.due || '9999'));
+      const done = list.filter(l => l.st === 'done').length;
+      return `<h2>${PAGEN[3]} <span class="pill">${done} / ${list.length} ${T('اتسلّمت', 'submitted')}</span></h2>${labForm()}
+  <div class="chips"><button class="${labFilter === 'all' ? 'on' : ''}" data-act="labFilter" data-f="all">${T('الكل', 'All')}</button>${[...new Set(S.labs.map(l => l.s))].sort().map(i => `<button class="${labFilter === String(i) ? 'on' : ''}" data-act="labFilter" data-f="${i}">${NAMES[i]}</button>`).join('')}</div>
+  <div class="stack">${list.map(labRow).join('') || empty(T('ما أضفت لابات لسه', 'No labs yet'), T('اختار المادة واكتب اسم اللاب', 'Pick a subject and type the lab name'))}</div>`;
+    };
+    V.schedule = () => `<h2>${T('جدول المذاكرة الأسبوعي', 'Weekly study schedule')}</h2>
+<form class="form" data-form="slot"><select class="field" name="day">${DAYS.map((d, i) => `<option value="${i}" ${i === todayIdx() ? 'selected' : ''}>${d}</option>`).join('')}</select>
+<input class="field" type="time" name="time" value="18:00" required aria-label="${T('الساعة', 'Time')}"><select class="field wide" name="s">${subOpts()}</select>
+<select class="field" name="min">${[25, 45, 60, 90].map(n => `<option value="${n}" ${n === 45 ? 'selected' : ''}>${n} ${T('دقيقة', 'min')}</option>`).join('')}</select><button class="btn">${ic('plus')}${T('أضف', 'Add')}</button></form>
+<div class="week">${DAYS.map((d, i) => `<div class="day ${i === todayIdx() ? 'now' : ''}"><h3>${d}</h3>${S.slots.filter(x => x.day === i).sort((a, b) => a.time.localeCompare(b.time)).map(x => `<div class="slot" ${col(x.s)}><b>${x.time}</b><br>${NAMES[x.s]}<br>${x.min} ${T('د', 'min')}<button data-act="del" data-list="slots" data-id="${x.id}" aria-label="${T('حذف', 'Delete')}">×</button></div>`).join('')}</div>`).join('')}</div>`;
+    let pick = { s: 0, min: 25 };
+    function left() { const t = S.timer; if (!t) return pick.min * 60; return t.end ? Math.max(0, Math.ceil((t.end - Date.now()) / 1000)) : t.left }
+    function clock() { const n = left(); return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}` }
+    V.focus = () => {
+      const t = S.timer, max = Math.max(1, ...NAMES.map((_, i) => weekMin(i)));
+      return `<div class="cols"><div class="card" style="text-align:center">
+  <select class="field" data-change="pickS" ${t ? 'disabled' : ''}>${subOpts(t ? t.s : pick.s)}</select>
+  <div class="timer" data-clock>${clock()}</div>
+  ${t ? `<button class="btn" data-act="pause">${t.end ? T('إيقاف مؤقت', 'Pause') : T('استمر', 'Resume')}</button> <button class="btn soft" data-act="stop">${T('أنهِ وسجّل', 'Finish & log')}</button> <button class="btn soft" data-act="cancel">${T('إلغاء', 'Cancel')}</button>`
+          : `<div class="chips" style="justify-content:center">${[5, 25, 45, 90].map(n => `<button class="${pick.min === n ? 'on' : ''}" data-act="preset" data-n="${n}">${n === 5 ? T('استراحة 5', '5 min break') : n + T(' دقيقة', ' min')}</button>`).join('')}</div><div class="timer-custom"><label>${T('مدة مخصصة', 'Custom duration')}<input class="field" id="customMinutes" type="number" min="1" max="720" value="${pick.min}" aria-label="${T('المدة بالدقائق', 'Duration in minutes')}"></label></div><button class="btn" data-act="start">${T('ابدأ التركيز', 'Start focusing')}</button>`}
+  </div>
+  <div class="card stack"><b>${T('إجمالي وقتك في آخر 7 أيام', 'Your total time, last 7 days')}: ${studyTime(weekMin())}</b>${NAMES.map((n, i) => `<div><small>${n} — ${studyTime(weekMin(i))}</small>${bar(pct(weekMin(i), max), i)}</div>`).join('')}</div></div>`
+    };
+    V.exams = () => {
+      const past = S.exams.filter(e => e.date < today()); const row = e => `<div class="item">${examChip(e).replace('class="exam"', 'class="exam grow"')}<button class="btn" data-act="prep" data-id="${e.id}">${T('استعد ليه', 'Prepare')}</button><button class="icbtn" data-act="del" data-list="exams" data-id="${e.id}" aria-label="${T('حذف', 'Delete')}">${ic('trash')}</button></div>`;
+      return `<h2>${T('العد التنازلي للامتحانات', 'Exam countdown')}</h2><form class="form" data-form="exam"><select class="field wide" name="s">${subOpts()}</select>
+  <select class="field" name="type">${Object.keys(TYPES).map(k => `<option value="${k}">${typeName(k)}</option>`).join('')}</select>
+  <input class="field" type="date" name="date" min="${today()}" required aria-label="${T('التاريخ', 'Date')}"><input class="field" type="number" name="upto" min="1" max="40" placeholder="${T('لحدي المحاضرة رقم', 'Up to lecture no.')}"><button class="btn">${ic('plus')}${T('أضف', 'Add')}</button></form>
+  <div class="stack">${upcoming().map(row).join('') || empty(T('ما في امتحانات قادمة', 'No upcoming exams'), T('أضف التاريخ أول ما ينزل الجدول', 'Add the date once the timetable is out'))}</div>
+  ${past.length ? `<h2>${T('الفاتت', 'Past')}</h2><div class="stack">${past.map(e => `<div class="item done"><div class="grow"><b>${NAMES[e.s]}</b><small>${esc(typeName(e.type))} · ${fmt(e.date)}</small></div><button class="icbtn" data-act="del" data-list="exams" data-id="${e.id}" aria-label="${T('حذف', 'Delete')}">${ic('trash')}</button></div>`).join('')}</div>` : ''}`
+    };
+    V.prep = () => {
+      const e = S.exams.find(x => x.id === examId); if (!e) return V.exams();
+      const i = e.s, n = diff(today(), e.date), list = S.subs[i].lecs.slice(0, e.upto || undefined).map((l, li) => ({ l, li }));
+      const isDone = l => l.st !== 'revise' && (l.st === 'done' || (l.att && l.r.every(Boolean)));
+      const done = list.filter(x => isDone(x.l)), fresh_ = list.filter(x => !x.l.att && x.l.st === 'new'), late = dues().filter(x => x.si === i && x.late && x.li < list.length);
+      const rank = x => x.l.st === 'revise' ? 0 : x.l.und && x.l.und <= 2 ? 1 : late.some(y => y.li === x.li) ? 2 : x.l.att || x.l.st === 'studying' ? 3 : 4;
+      const rest = list.filter(x => !isDone(x.l)).sort((a, b) => rank(a) - rank(b) || a.li - b.li);
+      /* study days are today up to the day before the exam; the last one is kept for a full revision */
+      const study = Math.max(1, n > 1 ? n - 1 : n), per = Math.ceil(rest.length / study), plan = [];
+      for (let k = 0; k * per < rest.length; k++)plan.push([add(today(), k), rest.slice(k * per, (k + 1) * per)]);
+      return `<button class="link" data-act="go" data-p="exams">${T('→ كل الامتحانات', '← All exams')}</button>
+  <div class="hero" ${col(i)}><div><h2 style="margin:0 0 4px">${NAMES[i]}</h2><p>${esc(typeName(e.type))} · ${fmt(e.date)}</p></div><b style="font-size:30px">${n < 0 ? T('فات', 'Passed') : n === 0 ? T('اليوم', 'Today') : n + ' ' + T('يوم', 'days')}</b></div>
+  <div class="stats">${[[T('محاضرات في الامتحان', 'Lectures covered'), list.length], [T('مكتملة', 'Completed'), done.length], [T('لم تبدأ', 'Not started'), fresh_.length], [T('مراجعات متأخرة', 'Late reviews'), late.length]].map(c => `<div class="stat"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
+  <div class="card">${T('الجاهزية', 'Readiness')} ${pct(done.length, list.length)}%${bar(pct(done.length, list.length), i)}</div>
+  <h2>${T('خطة مذاكرة مقترحة', 'Suggested study plan')}</h2><div class="stack">
+  ${n < 0 ? empty(T('الامتحان فات', 'This exam has passed'), '') : plan.map(([d, xs]) => `<div class="item"><span class="pill">${d === today() ? T('اليوم', 'Today') : fmt(d)}</span><div class="grow">${xs.map(x => `<button class="link" style="display:block" data-act="openLec" data-s="${i}" data-li="${x.li}">${lecName(i, x.li)}</button>`).join('')}</div></div>`).join('') || empty(T('كل المحاضرات مكتملة', 'All lectures completed'), T('راجع ملاحظاتك وأسئلتك', 'Go over your notes and questions'))}
+  ${n > 1 && rest.length ? `<div class="item"><span class="pill warn">${fmt(add(e.date, -1))}</span><div class="grow"><b>${T('مراجعة عامة وأسئلة', 'Full revision and questions')}</b></div></div>` : ''}</div>`;
+    };
+    V.tasks = () => {
+      const F = { open: [T('المعلقة', 'Open'), t => !t.done], late: [T('المتأخرة', 'Late'), t => !t.done && t.due && t.due < today()], done: [T('المنجزة', 'Done'), t => t.done], all: [T('الكل', 'All'), () => true] };
+      const rank = { high: 0, med: 1, low: 2 }, list = S.tasks.filter(F[taskFilter][1]).sort((a, b) => a.done - b.done || rank[a.p] - rank[b.p] || (a.due || '9999').localeCompare(b.due || '9999'));
+      return `<h2>${PAGEN[7]}</h2><form class="form" data-form="task"><input class="field wide" name="text" placeholder="${T('مهمة جديدة…', 'New task…')}" required>
+  <select class="field" name="s"><option value="">${T('عام', 'General')}</option>${subOpts()}</select><select class="field" name="p"><option value="high">${T('أولوية عالية', 'High priority')}</option><option value="med" selected>${T('متوسطة', 'Medium')}</option><option value="low">${T('منخفضة', 'Low')}</option></select>
+  <input class="field" type="date" name="due" aria-label="${T('تاريخ الاستحقاق', 'Due date')}"><button class="btn">${ic('plus')}${T('أضف', 'Add')}</button></form>
+  <div class="chips">${Object.entries(F).map(([k, v]) => `<button class="${taskFilter === k ? 'on' : ''}" data-act="taskFilter" data-f="${k}">${v[0]} (${S.tasks.filter(v[1]).length})</button>`).join('')}</div>
+  <div class="stack">${list.map(taskRow).join('') || empty(T('القائمة فاضية', 'Nothing here'), T('أضف مهمة من الحقل الفوق', 'Add a task with the field above'))}</div>`;
+    };
+    function chart() {
+      const W = 700, H = 240, ends = Array.from({ length: 8 }, (_, i) => add(today(), (i - 7) * 7)), lecs = S.subs.flatMap(s => s.lecs);
+      const att = ends.map(e => lecs.filter(l => l.att && l.att <= e).length), rev = ends.map(e => lecs.reduce((n, l) => n + (l.att ? l.r.filter(d => d && d <= e).length : 0), 0));
+      const series = [['att', T('الحضور', 'Attendance'), '#009fae', att], ['rev', T('المراجعات', 'Reviews'), '#6a5cf0', rev]].filter(s => chartMode === 'both' || chartMode === s[0]);
+      const max = Math.max(4, ...series.flatMap(s => s[3])), X = i => W - 40 - i * (W - 70) / 7, Y = v => H - 30 - v / max * (H - 55);
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="${T('التقدم في آخر 8 أسابيع', 'Progress over the last 8 weeks')}">
+  ${[0, .5, 1].map(f => `<line x1="20" x2="${W - 30}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="var(--line)"/><text x="${W - 4}" y="${Y(max * f) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(max * f)}</text>`).join('')}
+  ${ends.map((e, i) => `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">${fmt(e)}</text>`).join('')}
+  ${series.map(s => `<polyline fill="none" stroke="${s[2]}" stroke-width="3" stroke-linejoin="round" points="${s[3].map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>${s[3].map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s[2]}"><title>${s[1]}: ${v}</title></circle>`).join('')}`).join('')}</svg>
+  <p>${series.map(s => `<span style="color:${s[2]}">● ${s[1]}</span>`).join(' &nbsp; ')}</p>`;
+    }
+    V.progress = () => {
+      const t = totals(), all = NAMES.map((_, i) => ({ i, ...stats(i) })), started = all.filter(x => x.a), set = new Set(S.days), d = dues();
+      const best = [...started].sort((a, b) => b.pct - a.pct)[0];
+      const weak = [...started].sort((a, b) => a.revs / (a.a * 3) - b.revs / (b.a * 3) || S.subs[b.i].w - S.subs[a.i].w)[0];
+      return `<h2>${PAGEN[8]}</h2><div class="stats">
+  ${[[T('محاضرات حضرتها', 'Lectures attended'), t.a + '/' + t.total, '#009fae'], [T('محاضرات مكتملة', 'Lectures completed'), t.done, '#6a5cf0'], [T('مراجعات متأخرة', 'Late reviews'), d.filter(x => x.late).length, '#d23f5e'], [T('إجمالي وقت التركيز (7 أيام)', 'Total focus time (7 days)'), studyTime(weekMin()), '#d9772b']].map(c => `<div class="stat" style="--c:${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
+  <div class="card"><div class="chips">${[['both', T('الاثنين', 'Both')], ['att', T('الحضور', 'Attendance')], ['rev', T('المراجعات', 'Reviews')]].map(m => `<button class="${chartMode === m[0] ? 'on' : ''}" data-act="chart" data-m="${m[0]}">${m[1]}</button>`).join('')}</div>${chart()}</div>
+  ${started.length ? `<div class="cols" style="margin-top:14px"><div class="card">💪 <b>${T('أقوى مادة:', 'Strongest subject:')}</b> ${NAMES[best.i]} (${best.pct}%)</div><div class="card">🎯 <b>${T('ركّز على:', 'Focus on:')}</b> ${NAMES[weak.i]} — ${weak.revs} / ${weak.a * 3} ${T('مراجعة', 'reviews')}</div></div>` : ''}
+  <h2>${T('كل مادة', 'By subject')}</h2><div class="card scroll"><table class="stackt"><thead><tr><th>${T('المادة', 'Subject')}</th><th>${T('الحضور', 'Attendance')}</th><th>${T('مكتملة', 'Completed')}</th><th>${T('متوسط الفهم', 'Avg. understanding')}</th><th>${T('الإنجاز', 'Progress')}</th></tr></thead><tbody>
+  ${all.map(x => `<tr><td class="full"><b>${NAMES[x.i]}</b></td><td data-l="${T('الحضور', 'Attendance')}">${x.a}/${x.total}</td><td data-l="${T('مكتملة', 'Completed')}">${x.done}</td><td data-l="${T('متوسط الفهم', 'Understanding')}">${x.und ? x.und.toFixed(1) + '/5' : '—'}</td><td class="full" style="width:200px"><small>${x.pct}%</small>${bar(x.pct, x.i)}</td></tr>`).join('')}</tbody></table></div>
+  <h2>${T('نشاط آخر 4 أسابيع', 'Activity, last 4 weeks')}</h2><div class="card heat">${Array.from({ length: 28 }, (_, i) => { const x = add(today(), i - 27); return `<span class="${set.has(x) ? 'y' : ''} ${i === 27 ? 't' : ''}" title="${fmt(x)}">${parse(x).getDate()}</span>` }).join('')}</div>`;
+    };
+    function noteList() {
+      const q = noteQ.trim().toLowerCase();
+      const a = sortNotes(S.notes.filter(n => (noteSub === 'all' || n.s === +noteSub) && (!q || (n.title + ' ' + n.body + ' ' + n.tags.join(' ')).toLowerCase().includes(q))));
+      return a.map(noteCard).join('') || empty(T('ما في ملاحظات', 'No notes'), T('اكتب أول ملاحظة من النموذج الفوق', 'Write one with the form above'));
+    }
+    V.notes = () => {
+      const e = S.notes.find(n => n.id === editNote), si = e ? e.s : noteSub === 'all' ? 0 : +noteSub;
+      return `<h2>${PAGEN[9]} <span class="pill">${S.notes.length}</span></h2>
+  <form class="form" data-form="note"><input class="field wide" name="title" placeholder="${T('عنوان الملاحظة', 'Note title')}" value="${e ? esc(e.title) : ''}" maxlength="200" required>
+  <select class="field" name="s" data-change="noteS">${subOpts(si)}</select>
+  <select class="field" name="li">${lecOpts(si, e ? e.li : null)}</select>
+  <input class="field wide" name="tags" placeholder="${T('وسوم، مفصولة بفاصلة', 'Tags, comma separated')}" value="${e ? esc(e.tags.join(', ')) : ''}">
+  <textarea class="field" name="body" placeholder="${T('اكتب هنا…', 'Write here…')}">${e ? esc(e.body) : ''}</textarea>
+  <button class="btn">${e ? T('احفظ التعديل', 'Save changes') : T('أضف ملاحظة', 'Add note')}</button>${e ? `<button type="button" class="btn soft" data-act="noteCancel">${T('إلغاء', 'Cancel')}</button>` : ''}</form>
+  <div class="form"><input class="field wide" id="nq" type="search" placeholder="${T('ابحث في الملاحظات', 'Search notes')}" value="${esc(noteQ)}">
+  <select class="field" data-change="noteSub"><option value="all">${T('كل المواد', 'All subjects')}</option>${subOpts(noteSub === 'all' ? null : +noteSub)}</select></div>
+  <div class="cols" id="noteList">${noteList()}</div>`;
+    };
+    const lecOpts = (i, sel) => `<option value="">${T('بدون محاضرة', 'No lecture')}</option>` + S.subs[i].lecs.map((l, li) => `<option value="${li}" ${sel === li ? 'selected' : ''}>${lecName(i, li)}</option>`).join('');
+    V.settings = () => `<h2>${T('الإعدادات والنسخ الاحتياطي', 'Settings & backup')}</h2><div class="card stack">
+<p>${T('بياناتك محفوظة في المتصفح ده بس. لو مسحت بيانات المتصفح أو غيّرت الجهاز، بتحتاج النسخة الاحتياطية.', 'Your data is stored only in this browser. If you clear browser data or change device, you will need a backup.')}</p>
+<p class="pill ${S.backup ? 'ok' : 'warn'}" style="align-self:flex-start">${S.backup ? T('آخر نسخة: ', 'Last backup: ') + fmt(S.backup) : T('ما أخدت نسخة احتياطية لسه', 'No backup taken yet')}</p>
+<div><button class="btn" data-act="export">${T('تصدير نسخة', 'Export backup')}</button> <button class="btn soft" data-act="import">${T('استيراد نسخة', 'Import backup')}</button> <button class="btn danger" data-act="reset">${T('مسح كل البيانات', 'Erase all data')}</button></div></div>`;
+
+    /* ---------- render ---------- */
+    function render() {
+      LANG = S.lang; const h = document.documentElement; h.lang = LANG; h.dir = T('rtl', 'ltr'); h.classList.toggle('dark', S.theme === 'dark');
+      $('#meName').textContent = T('أشرف', 'Ashraf'); $('#meSub').textContent = T('تقنية المعلومات · المستوى الثالث', 'IT · Third level');
+      $('#ava').setAttribute('aria-label', T('غيّر الصورة', 'Change photo')); $('#q').placeholder = T('ابحث في المواد والمهام واللابات والملاحظات', 'Search subjects, tasks, labs and notes');
+      $('#langBtn').textContent = T('English', 'العربية');
+      const badge = { review: dues().length, tasks: S.tasks.filter(t => !t.done).length, labs: S.labs.filter(t => t.st !== 'done').length };
+      const cur = page === 'subject' ? 'subjects' : page === 'prep' ? 'exams' : page;
+      const btn = p => `<button class="${cur === p[0] ? 'on' : ''} ${['home', 'subjects', 'review', 'focus'].includes(p[0]) ? 'tab' : ''}" data-act="go" data-p="${p[0]}">${ic(p[2])}<span>${p[1]}</span>${badge[p[0]] ? `<span class="badge">${badge[p[0]]}</span>` : ''}</button>`;
+      $('#nav').innerHTML = GROUPS.map(([n, a]) => `<span class="grp">${T(...n)}</span>` + a.map(x => btn(PAGES[x])).join('')).join('');
+      $('#foot').innerHTML = btn(PAGES[10]) + `<button data-act="theme">${ic('moon')}<span>${S.theme === 'dark' ? T('الوضع النهاري', 'Light mode') : T('الوضع الليلي', 'Dark mode')}</span></button>`;
+      $('#ava').innerHTML = S.avatar ? `<img src="${S.avatar}" alt="">` : T('أ', 'A');
+      $('#view').innerHTML = V[page]();
+      $('#moreBtn').innerHTML = ic('plus') + '<span>' + T('المزيد', 'More') + '</span>';
+    }
+    const closeMenu = () => { $('.side').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded', 'false') };
+    function go(p) { closeMenu(); if (p !== 'notes') editNote = null; page = p; $('#results').hidden = true; $('#q').value = ''; render(); scrollTo(0, 0) }
+    const commit = m => { save(); render(); if (m) toast(m) };
+
+    /* ---------- timer ---------- */
+    function finish(sec) {
+      const t = S.timer; if (!t) return;
+      window.studyOSCancelTimerNotification?.(); const m = Math.round(sec / 60), isBreak = t.total === 300;
+      window.studyOSRoomSessionFinished?.(t, m);
+      S.timer = null; document.title = 'StudyOS';
+      if (m >= 1 && !isBreak) { S.sessions.push({ d: today(), s: t.s, m }); active(); commit(T('اتسجلت ' + m + ' دقيقة', m + ' min logged')) } else commit(isBreak ? T('انتهت الاستراحة', 'Break is over') : T('أقل من دقيقة، ما اتسجلت', 'Under a minute, not logged'))
+    }
+    function beep() { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); g.gain.value = .12; o.frequency.value = 780; o.start(); o.stop(a.currentTime + .7) } catch (e) { } }
+    function timerBackgroundNotice(t) {
+      if (!t?.end) return;
+      window.studyOSScheduleTimerNotification?.(t.end, T('انتهى وقت المذاكرة', 'Study time is over'), T('ارجع إلى StudyOS لتسجيل الجلسة', 'Return to StudyOS to log the session'));
+    }
+    function startTimer(s, min) { S.last = s; S.timer = { s, total: min * 60, left: min * 60, end: Date.now() + min * 60000 }; timerBackgroundNotice(S.timer); commit() }
+    setInterval(() => {
+      const t = S.timer; if (!t || !t.end) return;
+      if (left() <= 0) { beep(); finish(t.total); return }
+      document.querySelectorAll('[data-clock]').forEach(e => e.textContent = clock()); document.title = clock() + ' · StudyOS';
+    }, 500);
+
+    /* ---------- actions ---------- */
+    const A = {
+      more: () => { const o = $('.side').classList.toggle('open'); $('#moreBtn').setAttribute('aria-expanded', o) },
+      go: d => go(d.p), open: d => { subject = +d.s; S.last = subject; openLec = null; save(); go('subject') },
+      openLec: d => { subject = +d.s; S.last = subject; openLec = +d.li; save(); go('subject'); document.querySelector('tr.detail')?.scrollIntoView({ block: 'center' }) },
+      lecOpen: d => { openLec = openLec === +d.li ? null : +d.li; render() },
+      openLink: d => { const u = S.subs[subject].lecs[+d.li].link.trim(); if (/^https?:\/\//i.test(u)) window.open(u, '_blank', 'noopener'); else toast(T('أضف رابط يبدأ بـ https://', 'Add a link starting with https://')) },
+      period: d => { period = d.p; render() }, editGoals: () => { editGoals = !editGoals; render() },
+      prep: d => { examId = +d.id; go('prep') },
+      pin: d => { const n = S.notes.find(x => x.id === +d.id); n.pin = !n.pin; commit() },
+      noteEdit: d => { editNote = +d.id; go('notes') }, noteCancel: () => { editNote = null; render() },
+      newNote: d => { noteSub = String(+d.s); editNote = null; go('notes'); $('[data-form="note"] [name="title"]').focus() },
+      lang: () => { S.lang = S.lang === 'ar' ? 'en' : 'ar'; $('#results').hidden = true; $('#q').value = ''; commit() },
+      revAll: () => { const d = dues(); if (!confirm(T('تأشّر كل المراجعات المستحقة؟', 'Mark all due reviews as done?'))) return; d.forEach(x => S.subs[x.si].lecs[x.li].r[x.k] = today()); if (d.length) active(); commit(T('تمت المراجعة', 'Reviewed')) },
+      theme: () => { S.theme = S.theme === 'dark' ? 'light' : 'dark'; commit() },
+      avatar: () => $('#imgFile').click(),
+      att: d => {
+        const l = S.subs[subject].lecs[+d.li];
+        if (l.att) { if (l.r.some(Boolean) && !confirm(T('إلغاء الحضور بيمسح مراجعات المحاضرة دي. متأكد؟', 'Removing attendance clears this lecture’s reviews. Continue?'))) return; l.att = null; l.r = [null, null, null] } else { l.att = today(); active() } commit()
+      },
+      rev: d => { const l = S.subs[+d.si].lecs[+d.li]; if (!l.att) return; const k = +d.k; if (l.r[k]) l.r[k] = null; else { l.r[k] = today(); active() } commit(l.r[k] ? T('تمت المراجعة', 'Reviewed') : '') },
+      und: d => { const l = S.subs[subject].lecs[+d.li]; l.und = l.und === +d.n ? +d.n - 1 : +d.n; commit() },
+      star: () => { S.subs[subject].star = !S.subs[subject].star; commit() },
+      addLec: () => { const l = S.subs[subject].lecs; if (l.length < 40) l.push(lec()); commit() },
+      delLec: () => { const l = S.subs[subject].lecs, x = l[l.length - 1]; if ((x.att || x.und || x.title || x.link || x.note || x.q || x.st !== 'new') && !confirm(T('المحاضرة الأخيرة فيها بيانات. تحذفها؟', 'The last lecture has data. Delete it?'))) return; l.pop(); S.notes.forEach(n => { if (n.s === subject && n.li === l.length) n.li = null }); openLec = null; commit() },
+      taskDone: d => { const t = S.tasks.find(x => x.id === +d.id); t.done = !t.done; if (t.done) active(); commit() },
+      taskEdit: d => { const t = S.tasks.find(x => x.id === +d.id), v = prompt(T('تعديل المهمة', 'Edit task'), t.text); if (v && v.trim()) { t.text = v.trim(); commit(T('اتعدلت', 'Updated')) } },
+      del: d => { if (!confirm(T('متأكد من الحذف؟', 'Delete this?'))) return; S[d.list] = S[d.list].filter(x => x.id !== +d.id); commit(T('اتحذف', 'Deleted')) },
+      taskFilter: d => { taskFilter = d.f; render() }, labFilter: d => { labFilter = d.f; render() }, chart: d => { chartMode = d.m; render() },
+      preset: d => { pick.min = +d.n; render() },
+      start: () => { const n = Math.floor(num($('#customMinutes')?.value, 1, 720, pick.min)); pick.min = n; startTimer(pick.s, n); },
+      startFor: d => { if (S.timer) { toast(T('في جلسة شغالة', 'A session is already running')); go('focus'); return } pick = { s: +d.s, min: +d.min }; startTimer(pick.s, pick.min); go('focus') },
+      pause: () => { const t = S.timer; if (t.end) { t.left = left(); t.end = null } else t.end = Date.now() + t.left * 1000; commit() },
+      stop: () => finish(S.timer.total - left()),
+      cancel: () => { S.timer = null; document.title = 'StudyOS'; commit() },
+      export: () => { S.backup = today(); save(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'studyos-backup-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); render() },
+      import: () => $('#jsonFile').click(),
+      reset: () => { if (confirm(T('كل بياناتك هتتمسح. متأكد؟', 'All your data will be erased. Continue?'))) { const g = S.lang; S = fresh(); S.lang = g; commit(T('اتمسح كل شي', 'Everything erased')) } },
+      result: d => { if (d.p === 'subject') { subject = +d.s; openLec = d.li === '' ? null : +d.li } go(d.p) }
+    };
+    document.addEventListener('click', e => {
+      const el = e.target.closest('[data-act]');
+      if (el) { A[el.dataset.act](el.dataset); return }
+      if (!e.target.closest('.top')) $('#results').hidden = true;
+      if (!e.target.closest('.side')) closeMenu();
+    });
+    $('#ava').addEventListener('keydown', e => { if (e.key === 'Enter') A.avatar() });
+    document.addEventListener('change', e => {
+      const el = e.target, k = el.dataset.change; if (!k) return;
+      if (k === 'weight') { S.subs[subject].w = +el.value; commit() }
+      if (k === 'attDate') { const l = S.subs[subject].lecs[+el.dataset.li]; if (isDate(el.value) && el.value <= today()) { l.att = el.value; commit(T('اتعدل التاريخ', 'Date updated')) } else render() }
+      if (k === 'labSt') { const t = S.labs.find(x => x.id === +el.dataset.id); t.st = el.value; t.doneAt = t.st === 'done' ? today() : null; if (t.doneAt) active(); commit() }
+      if (k === 'pickS') pick.s = +el.value;
+      if (k === 'lecSt') { const l = S.subs[subject].lecs[+el.dataset.li]; l.st = el.value; if (l.st === 'done') active(); commit() }
+      if (k === 'goal') { S.goals[period][el.dataset.k] = Math.floor(num(el.value, 0, 9999, 0)); commit() }
+      if (k === 'noteS') el.form.elements.li.innerHTML = lecOpts(+el.value, null);
+      if (k === 'noteSub') { noteSub = el.value; render() }
+    });
+    document.addEventListener('input', e => {
+      const el = e.target;
+      if (el.dataset.lf) { S.subs[subject].lecs[+el.dataset.li][el.dataset.lf] = el.value; save() }
+      if (el.id === 'nq') { noteQ = el.value; $('#noteList').innerHTML = noteList() }
+    });
+    document.addEventListener('submit', e => {
+      e.preventDefault(); const f = Object.fromEntries(new FormData(e.target)), k = e.target.dataset.form;
+      if (k === 'task' && f.text.trim()) S.tasks.unshift({ id: uid(), text: f.text.trim(), p: f.p, due: f.due || null, s: f.s === '' ? '' : +f.s, done: false });
+      else if (k === 'lab' && f.title.trim()) S.labs.push({ id: uid(), s: +f.s, title: f.title.trim(), due: f.due || null, st: 'todo', note: f.note.trim() });
+      else if (k === 'exam' && f.date) S.exams.push({ id: uid(), s: +f.s, type: f.type, date: f.date, upto: Math.floor(num(f.upto, 0, 40, 0)) });
+      else if (k === 'note' && f.title.trim()) {
+        const n = { s: +f.s, li: f.li === '' ? null : +f.li, title: f.title.trim(), body: f.body, tags: f.tags.split(/[,،]/).map(x => x.trim()).filter(Boolean).slice(0, 10) };
+        const old = S.notes.find(x => x.id === editNote); if (old) Object.assign(old, n); else S.notes.push({ id: uid(), pin: false, ...n }); editNote = null
+      }
+      else if (k === 'slot') S.slots.push({ id: uid(), s: +f.s, day: +f.day, time: f.time, min: +f.min });
+      else return;
+      commit(T('اتضاف', 'Added'));
+    });
+    $('#q').addEventListener('input', e => {
+      const q = e.target.value.trim().toLowerCase(), box = $('#results'); if (!q) { box.hidden = true; return }
+      const all = [...NAMES.map((n, i) => [n, T('مادة', 'Subject'), 'subject', i, String(n)]), ...S.notes.map(n => [n.title, T('ملاحظة', 'Note'), 'notes', 0, n.title + ' ' + n.body + ' ' + n.tags.join(' ')]),
+      ...S.subs.flatMap((s, i) => s.lecs.map((l, li) => [NAMES[i] + ' · ' + T('محاضرة', 'Lecture') + ' ' + (li + 1), T('محاضرة', 'Lecture'), 'subject', i, l.title + ' ' + l.note + ' ' + l.q, li])),
+      ...S.tasks.map(t => [t.text, T('مهمة', 'Task'), 'tasks', 0, t.text]), ...S.labs.map(l => [l.title, T('لاب', 'Lab'), 'subject', l.s, l.title + ' ' + l.note]),
+      ...S.exams.map(x => [NAMES[x.s] + ' — ' + typeName(x.type), T('امتحان', 'Exam'), 'exams', 0, NAMES[x.s] + ' ' + typeName(x.type)])];
+      const hit = all.filter(x => x[4].toLowerCase().includes(q)).slice(0, 12);
+      box.innerHTML = hit.map(x => `<button data-act="result" data-p="${x[2]}" data-s="${x[3]}" data-li="${x[5] ?? ''}"><span>${esc(x[0])}</span><span class="pill">${x[1]}</span></button>`).join('') || '<p style="padding:10px">' + T('ما في نتائج', 'No results') + '</p>';
+      box.hidden = false;
+    });
+    $('#imgFile').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return; const img = new Image();
+      img.onload = () => {
+        const c = document.createElement('canvas'); c.width = c.height = 160; const m = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, 160, 160); S.avatar = c.toDataURL('image/jpeg', .85); URL.revokeObjectURL(img.src); commit()
+      };
+      img.src = URL.createObjectURL(file); e.target.value = '';
+    });
+    $('#jsonFile').addEventListener('change', async e => {
+      const file = e.target.files[0]; e.target.value = ''; if (!file) return;
+      try {
+        const o = JSON.parse(await file.text()); if (o.v !== 1 || !Array.isArray(o.subs)) throw 0;
+        if (confirm(T('الاستيراد هيستبدل بياناتك الحالية. تواصل؟', 'Importing replaces your current data. Continue?'))) { S = clean(o); commit(T('تم الاستيراد', 'Imported')) }
+      } catch (err) { toast(T('الملف ده ما نسخة احتياطية من StudyOS', 'That file is not a StudyOS backup')) }
+    });
+    /* redraw when the date changes while the tab stays open */
+    let seen = today(); document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        const t = S.timer;
+        if (t?.end && left() <= 0) { beep(); finish(t.total); } else if (t?.end) timerBackgroundNotice(t);
+        if (today() !== seen) { seen = today(); render(); }
+      }
+    });
+    addEventListener('pageshow', () => { const t = S.timer; if (t?.end && left() <= 0) { beep(); finish(t.total); } else if (t?.end) timerBackgroundNotice(t); });
+    render();
+  </script>
+  <script src="pwa.js"></script>
+  <script src="studyos-subjects.js"></script>
+  <script src="studyos-ui.js"></script>
+  <script src="studyos-rooms.js"></script>
+  <script src="studyos-extra.js"></script>
+</body>
+
+</html>

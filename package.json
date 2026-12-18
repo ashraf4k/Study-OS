@@ -1,0 +1,8 @@
+{
+  "name": "study-os",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check pwa.js && node --check sw.js && node --check studyos-ui.js && node --check studyos-rooms.js"
+  }
+}
