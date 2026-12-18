@@ -8,7 +8,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="studyos-theme.css">
   <meta name="theme-color" content="#06347c">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
@@ -1448,6 +1447,8 @@
     const todayIdx = () => (new Date().getDay() + 1) % 7;
     const uid = () => Date.now() * 100 + Math.floor(Math.random() * 100);
     const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+    // Short total-time format: minutes below one hour, decimal hours above it.
+    const studyTime = m => { const min = Math.max(0, Math.round(+m || 0)); return min < 60 ? min + T('د', ' min') : (min / 60).toFixed(1).replace(/\.0$/, '') + T('س', 'h'); };
     const col = i => `style="--c:${COLORS[i]}"`;
     const bar = (p, i) => `<div class="bar" ${i === undefined ? '' : col(i)}><i style="width:${p}%"></i></div>`;
     const empty = (t, s) => `<div class="empty"><b>${t}</b>${s}</div>`;
@@ -1456,7 +1457,7 @@
     const active = () => { if (!S.days.includes(today())) { S.days.push(today()); S.days.sort() } };
 
     function stats(i) {
-      const l = S.subs[i].lecs, a = l.filter(x => x.att).length, done = l.filter(x => x.st !== 'revise' && (x.st === 'done' || (x.att && x.r.every(Boolean)))).length,
+      const l = S.subs[i].lecs, a = l.filter(x => x.att).length, done = l.filter(x => x.att && x.r.every(Boolean)).length,
         revs = l.reduce((n, x) => n + (x.att ? x.r.filter(Boolean).length : 0), 0), und = l.filter(x => x.und);
       return { total: l.length, a, done, revs, pct: pct(revs, l.length * 3), und: und.length ? und.reduce((n, x) => n + x.und, 0) / und.length : 0 };
     }
@@ -1561,7 +1562,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
   <div class="stack">${d.slice(0, 4).map(dueRow).join('') || empty(T('ما عندك مراجعات مستحقة', 'No reviews due'), T('سجّل حضور محاضرة من صفحة المادة، والموقع بيذكرك تراجعها', 'Mark a lecture as attended and you will be reminded to review it'))}</div>
   </div>
   <div class="panel">
-    <button class="drop" data-act="go" data-p="focus">${ic('clock')}${S.timer ? `<b class="clock" data-clock>${clock()}</b><small>${NAMES[S.timer.s]}</small>` : `<b>${T('ابدأ جلسة تركيز', 'Start a focus session')}</b><small>${weekMin()} ${T('دقيقة في آخر 7 أيام', 'minutes in the last 7 days')}</small>`}</button>
+    <button class="drop" data-act="go" data-p="focus">${ic('clock')}${S.timer ? `<b class="clock" data-clock>${clock()}</b><small>${NAMES[S.timer.s]}</small>` : `<b>${T('ابدأ جلسة تركيز', 'Start a focus session')}</b><small>${studyTime(weekMin())} ${T('في آخر 7 أيام', 'in the last 7 days')}</small>`}</button>
     <div class="box"><b>${T('إنجاز الترم', 'Semester progress')}</b> <span style="float:inline-end;color:var(--teal);font-weight:600">${p}%</span>
       <p><small>${t.revs} ${T('من', 'of')} ${t.total * 3} ${T('مراجعة', 'reviews')}</small></p>${bar(p)}</div>
     <div class="box"><b>🔥 ${k.n} ${T('يوم متواصل', 'day streak')}</b><p><small>${T('أطول سلسلة', 'Longest streak')}: ${k.best}</small></p>
@@ -1622,7 +1623,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
   ${t ? `<button class="btn" data-act="pause">${t.end ? T('إيقاف مؤقت', 'Pause') : T('استمر', 'Resume')}</button> <button class="btn soft" data-act="stop">${T('أنهِ وسجّل', 'Finish & log')}</button> <button class="btn soft" data-act="cancel">${T('إلغاء', 'Cancel')}</button>`
           : `<div class="chips" style="justify-content:center">${[5, 25, 45, 90].map(n => `<button class="${pick.min === n ? 'on' : ''}" data-act="preset" data-n="${n}">${n === 5 ? T('استراحة 5', '5 min break') : n + T(' دقيقة', ' min')}</button>`).join('')}</div><button class="btn" data-act="start">${T('ابدأ التركيز', 'Start focusing')}</button>`}
   </div>
-  <div class="card stack"><b>${T('دقائقك في آخر 7 أيام', 'Your minutes, last 7 days')}: ${weekMin()}</b>${NAMES.map((n, i) => `<div><small>${n} — ${weekMin(i)} ${T('د', 'min')}</small>${bar(pct(weekMin(i), max), i)}</div>`).join('')}</div></div>`
+  <div class="card stack"><b>${T('إجمالي وقتك في آخر 7 أيام', 'Your total time, last 7 days')}: ${studyTime(weekMin())}</b>${NAMES.map((n, i) => `<div><small>${n} — ${studyTime(weekMin(i))}</small>${bar(pct(weekMin(i), max), i)}</div>`).join('')}</div></div>`
     };
     V.exams = () => {
       const past = S.exams.filter(e => e.date < today()); const row = e => `<div class="item">${examChip(e).replace('class="exam"', 'class="exam grow"')}<button class="btn" data-act="prep" data-id="${e.id}">${T('استعد ليه', 'Prepare')}</button><button class="icbtn" data-act="del" data-list="exams" data-id="${e.id}" aria-label="${T('حذف', 'Delete')}">${ic('trash')}</button></div>`;
@@ -1661,22 +1662,21 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     };
     function chart() {
       const W = 700, H = 240, ends = Array.from({ length: 8 }, (_, i) => add(today(), (i - 7) * 7)), lecs = S.subs.flatMap(s => s.lecs);
-      const inWeek = (d, e) => d && d <= e && d > add(e, -7);
-      const att = ends.map(e => lecs.filter(l => inWeek(l.att, e)).length), rev = ends.map(e => lecs.reduce((n, l) => n + (l.att ? l.r.filter(d => inWeek(d, e)).length : 0), 0));
+      const att = ends.map(e => lecs.filter(l => l.att && l.att <= e).length), rev = ends.map(e => lecs.reduce((n, l) => n + (l.att ? l.r.filter(d => d && d <= e).length : 0), 0));
       const series = [['att', T('الحضور', 'Attendance'), '#009fae', att], ['rev', T('المراجعات', 'Reviews'), '#6a5cf0', rev]].filter(s => chartMode === 'both' || chartMode === s[0]);
       const max = Math.max(4, ...series.flatMap(s => s[3])), X = i => W - 40 - i * (W - 70) / 7, Y = v => H - 30 - v / max * (H - 55);
-      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="${T('النشاط الأسبوعي في آخر 8 أسابيع', 'Weekly activity over the last 8 weeks')}">
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;direction:ltr" role="img" aria-label="${T('التقدم في آخر 8 أسابيع', 'Progress over the last 8 weeks')}">
   ${[0, .5, 1].map(f => `<line x1="20" x2="${W - 30}" y1="${Y(max * f)}" y2="${Y(max * f)}" stroke="var(--line)"/><text x="${W - 4}" y="${Y(max * f) + 4}" text-anchor="end" font-size="11" fill="var(--mute)">${Math.round(max * f)}</text>`).join('')}
   ${ends.map((e, i) => `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="var(--mute)">${fmt(e)}</text>`).join('')}
   ${series.map(s => `<polyline fill="none" stroke="${s[2]}" stroke-width="3" stroke-linejoin="round" points="${s[3].map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>${s[3].map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="${s[2]}"><title>${s[1]}: ${v}</title></circle>`).join('')}`).join('')}</svg>
   <p>${series.map(s => `<span style="color:${s[2]}">● ${s[1]}</span>`).join(' &nbsp; ')}</p>`;
     }
     V.progress = () => {
-      const t = totals(), all = NAMES.map((_, i) => ({ i, ...stats(i) })).filter(x => !S.subs[x.i].arch), started = all.filter(x => x.a), set = new Set(S.days), d = dues();
+      const t = totals(), all = NAMES.map((_, i) => ({ i, ...stats(i) })), started = all.filter(x => x.a), set = new Set(S.days), d = dues();
       const best = [...started].sort((a, b) => b.pct - a.pct)[0];
       const weak = [...started].sort((a, b) => a.revs / (a.a * 3) - b.revs / (b.a * 3) || S.subs[b.i].w - S.subs[a.i].w)[0];
       return `<h2>${PAGEN[8]}</h2><div class="stats">
-  ${[[T('محاضرات حضرتها', 'Lectures attended'), t.a + '/' + t.total, '#009fae'], [T('محاضرات مكتملة', 'Lectures completed'), t.done, '#6a5cf0'], [T('مراجعات متأخرة', 'Late reviews'), d.filter(x => x.late).length, '#d23f5e'], [T('دقائق تركيز (7 أيام)', 'Focus minutes (7 days)'), weekMin(), '#d9772b']].map(c => `<div class="stat" style="--c:${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
+  ${[[T('محاضرات حضرتها', 'Lectures attended'), t.a + '/' + t.total, '#009fae'], [T('محاضرات مكتملة', 'Lectures completed'), t.done, '#6a5cf0'], [T('مراجعات متأخرة', 'Late reviews'), d.filter(x => x.late).length, '#d23f5e'], [T('إجمالي وقت التركيز (7 أيام)', 'Total focus time (7 days)'), studyTime(weekMin()), '#d9772b']].map(c => `<div class="stat" style="--c:${c[2]}"><small>${c[0]}</small><b>${c[1]}</b></div>`).join('')}</div>
   <div class="card"><div class="chips">${[['both', T('الاثنين', 'Both')], ['att', T('الحضور', 'Attendance')], ['rev', T('المراجعات', 'Reviews')]].map(m => `<button class="${chartMode === m[0] ? 'on' : ''}" data-act="chart" data-m="${m[0]}">${m[1]}</button>`).join('')}</div>${chart()}</div>
   ${started.length ? `<div class="cols" style="margin-top:14px"><div class="card">💪 <b>${T('أقوى مادة:', 'Strongest subject:')}</b> ${NAMES[best.i]} (${best.pct}%)</div><div class="card">🎯 <b>${T('ركّز على:', 'Focus on:')}</b> ${NAMES[weak.i]} — ${weak.revs} / ${weak.a * 3} ${T('مراجعة', 'reviews')}</div></div>` : ''}
   <h2>${T('كل مادة', 'By subject')}</h2><div class="card scroll"><table class="stackt"><thead><tr><th>${T('المادة', 'Subject')}</th><th>${T('الحضور', 'Attendance')}</th><th>${T('مكتملة', 'Completed')}</th><th>${T('متوسط الفهم', 'Avg. understanding')}</th><th>${T('الإنجاز', 'Progress')}</th></tr></thead><tbody>
@@ -1728,12 +1728,18 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
 
     /* ---------- timer ---------- */
     function finish(sec) {
-      const t = S.timer; if (!t) return; const m = Math.round(sec / 60), isBreak = t.total === 300;
+      const t = S.timer; if (!t) return;
+      window.studyOSCancelTimerNotification?.(); const m = Math.round(sec / 60), isBreak = t.total === 300;
+      window.studyOSRoomSessionFinished?.(t, m);
       S.timer = null; document.title = 'StudyOS';
       if (m >= 1 && !isBreak) { S.sessions.push({ d: today(), s: t.s, m }); active(); commit(T('اتسجلت ' + m + ' دقيقة', m + ' min logged')) } else commit(isBreak ? T('انتهت الاستراحة', 'Break is over') : T('أقل من دقيقة، ما اتسجلت', 'Under a minute, not logged'))
     }
     function beep() { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); g.gain.value = .12; o.frequency.value = 780; o.start(); o.stop(a.currentTime + .7) } catch (e) { } }
-    function startTimer(s, min) { S.last = s; S.timer = { s, total: min * 60, left: min * 60, end: Date.now() + min * 60000 }; commit() }
+    function timerBackgroundNotice(t) {
+      if (!t?.end) return;
+      window.studyOSScheduleTimerNotification?.(t.end, T('انتهى وقت المذاكرة', 'Study time is over'), T('ارجع إلى StudyOS لتسجيل الجلسة', 'Return to StudyOS to log the session'));
+    }
+    function startTimer(s, min) { S.last = s; S.timer = { s, total: min * 60, left: min * 60, end: Date.now() + min * 60000 }; timerBackgroundNotice(S.timer); commit() }
     setInterval(() => {
       const t = S.timer; if (!t || !t.end) return;
       if (left() <= 0) { beep(); finish(t.total); return }
@@ -1842,7 +1848,14 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       } catch (err) { toast(T('الملف ده ما نسخة احتياطية من StudyOS', 'That file is not a StudyOS backup')) }
     });
     /* redraw when the date changes while the tab stays open */
-    let seen = today(); document.addEventListener('visibilitychange', () => { if (!document.hidden && today() !== seen) { seen = today(); render() } });
+    let seen = today(); document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        const t = S.timer;
+        if (t?.end && left() <= 0) { beep(); finish(t.total); } else if (t?.end) timerBackgroundNotice(t);
+        if (today() !== seen) { seen = today(); render(); }
+      }
+    });
+    addEventListener('pageshow', () => { const t = S.timer; if (t?.end && left() <= 0) { beep(); finish(t.total); } else if (t?.end) timerBackgroundNotice(t); });
     render();
   </script>
   <script src="pwa.js"></script>

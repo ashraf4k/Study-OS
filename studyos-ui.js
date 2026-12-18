@@ -1,6 +1,6 @@
 /* StudyOS UI: skeleton loading, guide, mobile nav, personal settings. */
 (() => {
-  const DEF = { accent: '#1f6bd6', font: 14, motion: true, sound: true, focus: 25, panel: true, folders: true };
+  const DEF = { accent: '#1f6bd6', font: 14, motion: true, sound: true, focus: 25, panel: true, folders: true, notifications: false };
   const prefs = () => ({ ...DEF, ...S.prefs });
 
   const baseClean = window.clean;
@@ -9,7 +9,7 @@
     if (p) s.prefs = {
       accent: /^#[0-9a-f]{6}$/i.test(p.accent) ? p.accent : DEF.accent,
       font: num(p.font, 13, 18, 14), focus: num(p.focus, 5, 180, 25),
-      motion: p.motion !== false, sound: p.sound !== false, panel: p.panel !== false, folders: p.folders !== false
+      motion: p.motion !== false, sound: p.sound !== false, panel: p.panel !== false, folders: p.folders !== false, notifications: p.notifications === true
     };
     return s;
   };
@@ -88,6 +88,7 @@
     ${row(T('حجم الخط', 'Text size'), pick('font', [[13, T('صغير', 'Small')], [14, T('عادي', 'Normal')], [16, T('كبير', 'Large')]]))}
     ${row(T('مدة التركيز الافتراضية', 'Default focus length'), pick('focus', [25, 45, 60, 90].map(n => [n, n + T(' دقيقة', ' min')])))}
     ${row(T('صوت انتهاء المؤقت', 'Timer sound'), check('sound'))}
+    ${row(T('إشعارات المؤقت وغرف الدراسة', 'Timer and study-room notifications'), check('notifications'))}
     ${row(T('الحركة والانتقالات', 'Animations'), check('motion'))}
     ${row(T('اللوحة الجانبية في الرئيسية', 'Home side panel'), check('panel'))}
     ${row(T('الوصول السريع', 'Quick access'), check('folders'))}
@@ -109,10 +110,15 @@
     h.classList.toggle('no-panel', !p.panel);
     h.classList.toggle('no-folders', !p.folders);
   };
-  document.addEventListener('change', e => {
+  document.addEventListener('change', async e => {
     const el = e.target, k = el.dataset.pref;
     if (!k) return;
+    if (k === 'notifications' && el.checked) {
+      const result = await window.studyOSRequestNotifications?.();
+      if (result !== 'granted') { el.checked = false; toast(T('اسمح بالإشعارات من إعدادات المتصفح أولاً', 'Allow notifications in browser settings first')); return; }
+    }
     S.prefs = { ...prefs(), [k]: el.type === 'checkbox' ? el.checked : k === 'accent' ? el.value : +el.value };
+    if (k === 'notifications' && el.checked) window.studyOSEnablePush?.();
     commit();
   });
   try { const saved = JSON.parse(localStorage.getItem(KEY)); if (saved) S = clean(saved); } catch (e) {}

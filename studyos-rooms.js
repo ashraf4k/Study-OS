@@ -2,7 +2,7 @@
 (() => {
   const CODE = /^[A-Z2-9]{8}$/, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const CDN = 'https://www.gstatic.com/firebasejs/13.5.0/firebase-';
-  let fs, db, me = null, loading, room = null, members = [], subs = [], watching = null, sent = {}, timer, adding = false, known = false;
+  let fs, db, me = null, loading, room = null, members = [], subs = [], watching = null, sent = {}, timer, adding = false, known = false, roomReady = false;
   const MAX_ROOMS = 2, names = JSON.parse(localStorage.getItem('studyos_room_names') || '{}');
 
   const link = new URLSearchParams(location.search).get('room');
@@ -33,12 +33,16 @@
       au.onAuthStateChanged(au.getAuth(a.getApp()), u => { me = u; known = true; if (!u) stop(); redraw(); });
     }).catch(e => { loading = null; fail(e); });
   }
-  function stop() { subs.forEach(f => f()); subs = []; watching = room = null; members = []; sent = {}; }
+  function stop() { subs.forEach(f => f()); subs = []; watching = room = null; members = []; sent = {}; roomReady = false; }
   function watch() {
     stop(); watching = S.room;
     subs = [
       fs.onSnapshot(roomRef(watching), d => {
-        room = d.data() || null;
+        const next = d.data() || null;
+        const started = roomReady && next?.endsAt > Date.now() && (!room?.endsAt || next.endsAt > room.endsAt);
+        room = next;
+        if (started && S.prefs?.notifications) window.studyOSNotify?.(T('بدأت جلسة مذاكرة جماعية', 'A group study session started'), { body: (room.name || T('غرفة مذاكرة', 'Study room')) + ' · ' + left(), tag: 'studyos-room-' + watching, data: { url: location.href } });
+        roomReady = true;
         if (room) { names[d.id] = room.name; localStorage.setItem('studyos_room_names', JSON.stringify(names)); }
         redraw();
       }, fail),
@@ -100,7 +104,7 @@
           ${options ? `<div><button class="btn" data-act="newSession" data-n="25">25 ${T('دقيقة', 'min')}</button> <button class="btn soft" data-act="newSession" data-n="50">50 ${T('دقيقة', 'min')}</button></div>` : ''}`}</div>
       <h2>🏆 ${T('ترتيب الأسبوع', 'This week')}</h2><div class="stack">${rank.map((m, i) => `<div class="item" ${m.id === me.uid ? 'style="outline:2px solid var(--blue)"' : ''}>
         <span class="ico">${['🥇', '🥈', '🥉'][i] || i + 1}</span><div class="grow"><b>${esc(m.name)}${m.id === me.uid ? T(' (أنت)', ' (you)') : ''}</b>${bar(pct(m.min, top))}</div>
-        <span class="pill">${m.min} ${T('دقيقة', 'min')}</span></div>`).join('')}</div>
+        <span class="pill">${studyTime(m.min)}</span></div>`).join('')}</div>
       <p style="text-align:center;margin-top:16px"><button class="link" data-act="leaveRoom">${T('اطلع من الغرفة', 'Leave room')}</button></p>`;
   };
 
@@ -114,13 +118,29 @@
     // total = time left, so a late joiner is only credited for what they study
     pick.s = +el.value; S.last = pick.s;
     S.timer = { s: pick.s, total: rem, left: rem, end: room.endsAt };
+    markRoomSessionActive(S.timer);
     save(); go('focus');
   }
+  async function markRoomSessionActive(t) {
+    if (!me || !S.room) return;
+    try { await fs.updateDoc(memberRef(S.room), { activeStart: fs.serverTimestamp(), activeEnd: t.end, activeSubject: t.s }); }
+    catch (e) { console.warn('Could not persist active room session', e); }
+  }
+  window.studyOSRoomSessionFinished = async (t, minutes) => {
+    if (!me || !S.room) return;
+    try { await fs.updateDoc(memberRef(S.room), { activeStart: null, activeEnd: null, activeSubject: null, lastSessionMinutes: Math.max(0, Math.round(minutes)), minutes: myMinutes(), at: fs.serverTimestamp() }); }
+    catch (e) { console.warn('Could not persist finished room session', e); }
+  };
   A.joinSession = joinSession;
   A.newSession = async d => {
     if (!$('#roomSubject')) return toast(T('أضف مادة أول', 'Add a subject first'));
     const endsAt = Date.now() + d.n * 60000;
-    try { await fs.updateDoc(roomRef(S.room), { endsAt }); room = { ...room, endsAt }; joinSession(); } catch (e) { fail(e); }
+    const sessionId = `${Date.now()}-${me?.uid || 'guest'}`;
+    try {
+      await fs.updateDoc(roomRef(S.room), { endsAt, startedAt: fs.serverTimestamp(), startedBy: me.uid, sessionId, subject: +$('#roomSubject').value });
+      room = { ...room, endsAt, sessionId, subject: +$('#roomSubject').value };
+      joinSession();
+    } catch (e) { fail(e); }
   };
   A.copyInvite = () => {
     const url = location.origin + location.pathname + '?room=' + S.room;

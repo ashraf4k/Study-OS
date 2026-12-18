@@ -4,8 +4,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebas
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged,
   FacebookAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, sendEmailVerification }
   from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
-import { getFirestore, doc, onSnapshot, runTransaction, getDocFromServer, serverTimestamp }
+import { getFirestore, doc, onSnapshot, runTransaction, getDocFromServer, serverTimestamp, setDoc, deleteDoc }
   from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+import { getMessaging, getToken, onMessage, isSupported }
+  from "https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js";
 
 const app = initializeApp({
   apiKey: "AIzaSyCTEsmQU7ciyxVhhxkpMl_W9YIvnuUU-qA",
@@ -16,6 +18,10 @@ const app = initializeApp({
   appId: "1:412786507452:web:c39b3e8a620dfe84709ab9"
 });
 const auth = getAuth(app), db = getFirestore(app);
+const VAPID_KEY = window.STUDYOS_FCM_VAPID_KEY || '';
+let messaging = null;
+try { messaging = getMessaging(app); } catch (e) { console.info('Firebase Messaging is not supported here'); }
+let pushToken = '', stopPushMessage = null;
 
 // Bump when the app starts saving new fields, so devices pull the account copy again
 const APP_VERSION = 4;
@@ -23,6 +29,34 @@ const META = 'studyos_sync';          // {uid, rev, hash} of the last synced cop
 let meta = null;
 try { meta = JSON.parse(localStorage.getItem(META)); } catch (e) {}
 let user = null, ref = null, unsub = null, debounce, chain = Promise.resolve(), busy = false, status = '';
+
+async function enablePush(u) {
+  if (!u || !messaging || !S.prefs?.notifications || !VAPID_KEY || !('serviceWorker' in navigator)) return;
+  try {
+    if (!(await isSupported())) return;
+    const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
+    if (permission !== 'granted') return;
+    const registration = await navigator.serviceWorker.ready;
+    const token = await getToken(messaging, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
+    if (!token) return;
+    pushToken = token;
+    await setDoc(doc(db, 'users', u.uid, 'notificationTokens', encodeURIComponent(token)), { token, updatedAt: serverTimestamp() });
+    stopPushMessage?.();
+    stopPushMessage = onMessage(messaging, payload => {
+      const title = payload.notification?.title || T('تنبيه من StudyOS', 'StudyOS notification');
+      const body = payload.notification?.body || '';
+      window.studyOSNotify?.(title, { body, tag: payload.data?.roomId ? 'room-' + payload.data.roomId : 'studyos' });
+    });
+  } catch (e) { console.warn('Push notifications are not configured yet', e); }
+}
+window.studyOSEnablePush = () => enablePush(user);
+async function disablePush() {
+  stopPushMessage?.(); stopPushMessage = null;
+  if (user && pushToken) {
+    try { await deleteDoc(doc(db, 'users', user.uid, 'notificationTokens', encodeURIComponent(pushToken))); } catch (e) { console.warn(e); }
+  }
+  pushToken = '';
+}
 
 /* ---------- data helpers ---------- */
 // The running timer and "last opened subject" stay on each device
@@ -95,6 +129,7 @@ onAuthStateChanged(auth, u => {
   unsub?.(); unsub = null; clearTimeout(debounce);
   user = u;
   if (!u) {
+    disablePush();
     status = ''; window.ready(); render();
     return localStorage.getItem('studyos_guest') ? window.guide() : gate();
   }
@@ -111,6 +146,7 @@ onAuthStateChanged(auth, u => {
   }
   ref = doc(db, 'users', u.uid);
   putLocal(); render(); setStatus('بيزامن…', 'Syncing…');
+  enablePush(u);
   unsub = onSnapshot(ref, snap => {
     if (!snap.metadata.fromCache) setTimeout(() => { window.ready(); window.guide(); });
     if (busy || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
@@ -179,6 +215,7 @@ A.logout = async () => {
   await push();
   if (dirty()) return toast(T('آخر تعديلاتك لسه ما اترفعت. اتصل بالنت وحاول تاني', 'Changes are not uploaded yet. Connect and try again'));
   unsub?.(); unsub = null;
+  await disablePush();
   await signOut(auth);
   S = blank(); meta = null;
   localStorage.removeItem(META);
