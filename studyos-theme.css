@@ -1,0 +1,19 @@
+/* StudyOS design tokens. Loaded after the main styles; `html` raises specificity over studyos-ui.js. */
+:root {
+  --r-ctl: 10px;   /* inputs, buttons, chips */
+  --r-card: 16px;  /* cards, rows, panels */
+  --r-hero: 24px;  /* tiles, greeting banner, dialogs */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --fs-xs: 11px; --fs-s: 12px; --fs-m: 14px; --fs-l: 17px; --fs-xl: 26px;
+}
+/* Hierarchy by outline, not by the same soft shadow under everything */
+html .card, html .item, html .form, html .stat, html .folder, html .day, html .panel, html .box {
+  box-shadow: none; border: 1px solid var(--line); border-radius: var(--r-card);
+}
+html .panel { border-radius: var(--r-hero); }
+html .field, html .btn, html .chips button { border-radius: var(--r-ctl); }
+html .tile, html .hello, html .hero, html .layer > * { border-radius: var(--r-hero); }
+/* The one memorable element: what to study next */
+html .hello { border: 0; padding: var(--sp-5); }
+html .hello b { font-size: var(--fs-xl); letter-spacing: -.01em; }
+html h2 { font-size: var(--fs-l); }
