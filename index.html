@@ -9,6 +9,7 @@
     rel="stylesheet">
   <link rel="manifest" href="manifest.json">
   <meta name="theme-color" content="#06347c">
+  <link rel="icon" type="image/png" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
   <style>
     :root {
@@ -1317,9 +1318,7 @@
     }
 
     @media(prefers-reduced-motion:reduce) {
-      * {
-        transition: none !important
-      }
+      *,*::before,*::after { transition:none !important; animation:none !important; scroll-behavior:auto !important }
     }
   </style>
 </head>
@@ -1385,20 +1384,20 @@
   <div class="shell">
     <aside class="side">
       <div class="me">
-        <div class="ava" data-act="avatar" tabindex="0" role="button" id="ava">أ</div>
+      <button type="button" class="ava" data-act="avatar" id="ava" aria-label="غيّر الصورة">أ</button>
         <b id="meName"></b><small id="meSub"></small>
       </div>
-      <nav class="nav" id="nav"></nav>
+      <nav class="nav" id="nav" aria-label="التنقل الرئيسي"></nav>
       <div class="nav foot" id="foot"></div>
-      <button class="more" data-act="more" id="moreBtn" aria-expanded="false"></button>
+      <button class="more" data-act="more" id="moreBtn" aria-expanded="false" aria-controls="nav"></button>
     </aside>
     <main>
       <div class="top">
-        <label class="search"><svg class="i">
+        <label class="search"><svg class="i" aria-hidden="true">
             <use href="#search" />
-          </svg><input id="q" type="search" autocomplete="off"></label>
+          </svg><input id="q" type="search" autocomplete="off" aria-label="بحث سريع" aria-keyshortcuts="Control+K Meta+K"></label>
         <button class="lang" data-act="lang" id="langBtn"></button>
-        <div class="results" id="results" hidden></div>
+        <div class="results" id="results" role="listbox" aria-label="نتائج البحث" aria-live="polite" hidden></div>
       </div>
       <div id="view"></div>
     </main>
@@ -1455,9 +1454,9 @@
       s.labs = arr(o.labs).map(t => ({ id: id(t.id), s: sid(t.s), title: str(t.title), due: day(t.due), st: ST[t.st] ? t.st : 'todo', note: str(t.note, 2000), doneAt: day(t.doneAt) }));
       s.exams = arr(o.exams).filter(e => isDate(e.date)).map(e => ({ id: id(e.id), s: sid(e.s), type: str(e.type, 30), date: e.date, upto: Math.floor(num(e.upto, 0, 40, 0)) }));
       s.slots = arr(o.slots).map(e => ({ id: id(e.id), s: sid(e.s), day: Math.floor(num(e.day, 0, 6, 0)), time: /^\d\d:\d\d$/.test(e.time) ? e.time : '18:00', min: num(e.min, 5, 600, 45) }));
-      s.sessions = arr(o.sessions).filter(e => isDate(e.d)).map(e => ({ d: e.d, s: sid(e.s), m: num(e.m, 1, 600, 1) }));
+      s.sessions = arr(o.sessions).filter(e => isDate(e.d)).map(e => ({ d: e.d, s: sid(e.s), m: num(e.m, 1, 720, 1) }));
       s.days = (Array.isArray(o.days) ? o.days : []).filter(isDate);
-      const t = o.timer; if (t && typeof t === 'object') s.timer = { s: sid(t.s), total: num(t.total, 60, 10800, 1500), left: num(t.left, 0, 10800, 1500), end: t.end ? num(t.end, 0, 9e15, null) : null };
+      const t = o.timer; if (t && typeof t === 'object') s.timer = { s: sid(t.s), total: num(t.total, 60, 43200, 1500), left: num(t.left, 0, 43200, 1500), end: t.end ? num(t.end, 0, 9e15, null) : null };
       s.backup = day(o.backup);
       if (Array.isArray(o.notes)) s.notes = arr(o.notes).map(n => ({ id: id(n.id), s: sid(n.s), li: n.li == null ? null : Math.floor(num(n.li, 0, 39, 0)), title: str(n.title, 200), body: str(n.body, 20000), tags: (Array.isArray(n.tags) ? n.tags : []).map(x => str(x, 30)).filter(Boolean).slice(0, 10), pin: !!n.pin }));
       else s.subs.forEach((d, i) => { if (d.note.trim()) { s.notes.push({ id: i + 1, s: i, li: null, title: 'ملاحظات المادة', body: d.note, tags: [], pin: false }) } });
@@ -1570,7 +1569,8 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     };
 
     /* ---------- pages ---------- */
-    let page = 'home', subject = 0, taskFilter = 'open', labFilter = 'all', chartMode = 'both', period = 'day', editGoals = false, openLec = null, examId = null, editNote = null, noteQ = '', noteSub = 'all';
+    const initialPage = PAGES.some(p => p[0] === location.hash.slice(1)) ? location.hash.slice(1) : 'home';
+    let page = initialPage, subject = 0, taskFilter = 'open', labFilter = 'all', chartMode = 'both', period = 'day', editGoals = false, openLec = null, examId = null, editNote = null, noteQ = '', noteSub = 'all';
     const V = {};
     V.home = () => {
       const d = dues(), t = totals(), k = streak(), open = S.tasks.filter(x => !x.done), slots = S.slots.filter(x => x.day === todayIdx()).sort((a, b) => a.time.localeCompare(b.time));
@@ -1738,28 +1738,35 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
   <div class="cols" id="noteList">${noteList()}</div>`;
     };
     const lecOpts = (i, sel) => `<option value="">${T('بدون محاضرة', 'No lecture')}</option>` + S.subs[i].lecs.map((l, li) => `<option value="${li}" ${sel === li ? 'selected' : ''}>${lecName(i, li)}</option>`).join('');
-    V.settings = () => `<h2>${T('الإعدادات والنسخ الاحتياطي', 'Settings & backup')}</h2><div class="card stack">
-<p>${T('بياناتك محفوظة في المتصفح ده بس. لو مسحت بيانات المتصفح أو غيّرت الجهاز، بتحتاج النسخة الاحتياطية.', 'Your data is stored only in this browser. If you clear browser data or change device, you will need a backup.')}</p>
-<p class="pill ${S.backup ? 'ok' : 'warn'}" style="align-self:flex-start">${S.backup ? T('آخر نسخة: ', 'Last backup: ') + fmt(S.backup) : T('ما أخدت نسخة احتياطية لسه', 'No backup taken yet')}</p>
-<div><button class="btn" data-act="export">${T('تصدير نسخة', 'Export backup')}</button> <button class="btn soft" data-act="import">${T('استيراد نسخة', 'Import backup')}</button> <button class="btn danger" data-act="reset">${T('مسح كل البيانات', 'Erase all data')}</button></div></div>`;
+    V.settings = () => `<h2>${T('الإعدادات', 'Settings')}</h2><div id="settings-account"><div class="card stack" style="margin-bottom:14px"><b>${T('الحساب', 'Account')}</b><p>${T('خدمات الحساب تحتاج اتصالاً بالإنترنت.', 'Account services need an internet connection.')}</p></div></div>`;
 
     /* ---------- render ---------- */
     function render() {
       LANG = S.lang; const h = document.documentElement; h.lang = LANG; h.dir = T('rtl', 'ltr'); h.classList.toggle('dark', S.theme === 'dark');
       $('#meName').textContent = T('أشرف', 'Ashraf'); $('#meSub').textContent = T('تقنية المعلومات · المستوى الثالث', 'IT · Third level');
       $('#ava').setAttribute('aria-label', T('غيّر الصورة', 'Change photo')); $('#q').placeholder = T('ابحث في المواد والمهام واللابات والملاحظات', 'Search subjects, tasks, labs and notes');
+      $('#q').setAttribute('aria-label', T('بحث سريع', 'Quick search')); $('#results').setAttribute('aria-label', T('نتائج البحث', 'Search results'));
       $('#langBtn').textContent = T('English', 'العربية');
       const badge = { review: dues().length, tasks: S.tasks.filter(t => !t.done).length, labs: S.labs.filter(t => t.st !== 'done').length };
       const cur = page === 'subject' ? 'subjects' : page === 'prep' ? 'exams' : page;
-      const btn = p => `<button class="${cur === p[0] ? 'on' : ''} ${['home', 'subjects', 'review', 'focus'].includes(p[0]) ? 'tab' : ''}" data-act="go" data-p="${p[0]}">${ic(p[2])}<span>${p[1]}</span>${badge[p[0]] ? `<span class="badge">${badge[p[0]]}</span>` : ''}</button>`;
+      const btn = p => `<button class="${cur === p[0] ? 'on' : ''} ${['home', 'subjects', 'review', 'focus'].includes(p[0]) ? 'tab' : ''}" data-act="go" data-p="${p[0]}" ${cur === p[0] ? 'aria-current="page"' : ''}>${ic(p[2])}<span>${p[1]}</span>${badge[p[0]] ? `<span class="badge">${badge[p[0]]}</span>` : ''}</button>`;
       $('#nav').innerHTML = GROUPS.map(([n, a]) => `<span class="grp">${T(...n)}</span>` + a.map(x => btn(PAGES[x])).join('')).join('');
+      $('#nav').setAttribute('aria-label', T('التنقل الرئيسي', 'Main navigation'));
       $('#foot').innerHTML = btn(PAGES[10]) + `<button data-act="theme">${ic('moon')}<span>${S.theme === 'dark' ? T('الوضع النهاري', 'Light mode') : T('الوضع الليلي', 'Dark mode')}</span></button>`;
       $('#ava').innerHTML = S.avatar ? `<img src="${S.avatar}" alt="">` : T('أ', 'A');
       $('#view').innerHTML = V[page]();
       $('#moreBtn').innerHTML = ic('plus') + '<span>' + T('المزيد', 'More') + '</span>';
     }
     const closeMenu = () => { $('.side').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded', 'false') };
-    function go(p) { closeMenu(); if (p !== 'notes') editNote = null; page = p; $('#results').hidden = true; $('#q').value = ''; render(); scrollTo(0, 0) }
+    function go(p, track = true) {
+      closeMenu(); if (p !== 'notes') editNote = null;
+      const changed = page !== p; page = p;
+      if (track && changed) history.pushState({ studyOSPage: p, subject, examId }, '', location.pathname + location.search + '#' + encodeURIComponent(p));
+      $('#results').hidden = true; $('#q').value = ''; render();
+      if (changed) { const v = $('#view'); v.classList.remove('view-enter'); requestAnimationFrame(() => { v.classList.add('view-enter'); setTimeout(() => v.classList.remove('view-enter'), 280); }); }
+      scrollTo({ top: 0, behavior: S.prefs?.motion === false || matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    addEventListener('popstate', e => { const p = e.state?.studyOSPage || decodeURIComponent(location.hash.slice(1) || 'home'); if (Number.isInteger(e.state?.subject) && S.subs[e.state.subject]) subject = e.state.subject; if (e.state?.examId != null) examId = e.state.examId; if (V[p]) go(p, false); else go('home', false); });
     const commit = m => { save(); render(); if (m) toast(m) };
 
     /* ---------- timer ---------- */
@@ -1770,10 +1777,28 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       S.timer = null; document.title = 'StudyOS';
       if (m >= 1 && !isBreak) { S.sessions.push({ d: today(), s: t.s, m }); active(); commit(T('اتسجلت ' + m + ' دقيقة', m + ' min logged')) } else commit(isBreak ? T('انتهت الاستراحة', 'Break is over') : T('أقل من دقيقة، ما اتسجلت', 'Under a minute, not logged'))
     }
-    function beep() { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.connect(g); g.connect(a.destination); g.gain.value = .12; o.frequency.value = 780; o.start(); o.stop(a.currentTime + .7) } catch (e) { } }
+    let alarmContext = null;
+    function primeAlarm() {
+      try { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; alarmContext ||= new Ctx(); if (alarmContext.state === 'suspended') alarmContext.resume(); } catch (_) {}
+    }
+    function beep(force = false) {
+      if (!force && S.prefs?.sound === false) return;
+      try {
+        primeAlarm(); if (!alarmContext) return;
+        const notes = [659.25, 783.99, 1046.5];
+        notes.forEach((frequency, i) => {
+          const start = alarmContext.currentTime + i * .19, osc = alarmContext.createOscillator(), gain = alarmContext.createGain();
+          osc.type = 'sine'; osc.frequency.setValueAtTime(frequency, start);
+          gain.gain.setValueAtTime(.0001, start); gain.gain.exponentialRampToValueAtTime(.16, start + .025); gain.gain.exponentialRampToValueAtTime(.0001, start + .42);
+          osc.connect(gain); gain.connect(alarmContext.destination); osc.start(start); osc.stop(start + .44);
+        });
+      } catch (_) {}
+    }
+    window.studyOSPlayAlarm = beep;
+    window.studyOSPrimeAudio = primeAlarm;
     function timerBackgroundNotice(t) {
       if (!t?.end) return;
-      window.studyOSScheduleTimerNotification?.(t.end, T('انتهى وقت المذاكرة', 'Study time is over'), T('ارجع إلى StudyOS لتسجيل الجلسة', 'Return to StudyOS to log the session'));
+      if (S.prefs?.notifications && 'Notification' in window && Notification.permission === 'granted') window.studyOSScheduleTimerNotification?.(t.end, T('انتهى وقت المذاكرة', 'Study time is over'), T('ارجع إلى StudyOS لتسجيل الجلسة', 'Return to StudyOS to log the session'), '#focus');
     }
     function startTimer(s, min) { S.last = s; S.timer = { s, total: min * 60, left: min * 60, end: Date.now() + min * 60000 }; timerBackgroundNotice(S.timer); commit() }
     setInterval(() => {
@@ -1812,11 +1837,11 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       del: d => { if (!confirm(T('متأكد من الحذف؟', 'Delete this?'))) return; S[d.list] = S[d.list].filter(x => x.id !== +d.id); commit(T('اتحذف', 'Deleted')) },
       taskFilter: d => { taskFilter = d.f; render() }, labFilter: d => { labFilter = d.f; render() }, chart: d => { chartMode = d.m; render() },
       preset: d => { pick.min = +d.n; render() },
-      start: () => { const n = Math.floor(num($('#customMinutes')?.value, 1, 720, pick.min)); pick.min = n; startTimer(pick.s, n); },
-      startFor: d => { if (S.timer) { toast(T('في جلسة شغالة', 'A session is already running')); go('focus'); return } pick = { s: +d.s, min: +d.min }; startTimer(pick.s, pick.min); go('focus') },
-      pause: () => { const t = S.timer; if (t.end) { t.left = left(); t.end = null } else t.end = Date.now() + t.left * 1000; commit() },
+      start: () => { window.studyOSPrimeAudio?.(); const n = Math.floor(num($('#customMinutes')?.value, 1, 720, pick.min)); pick.min = n; startTimer(pick.s, n); },
+      startFor: d => { if (S.timer) { toast(T('في جلسة شغالة', 'A session is already running')); go('focus'); return } window.studyOSPrimeAudio?.(); pick = { s: +d.s, min: +d.min }; startTimer(pick.s, pick.min); go('focus') },
+      pause: () => { const t = S.timer; if (t.end) { t.left = left(); t.end = null; window.studyOSCancelTimerNotification?.(); document.title = T('مؤقت متوقف · StudyOS', 'Paused · StudyOS'); } else { t.end = Date.now() + t.left * 1000; window.studyOSPrimeAudio?.(); timerBackgroundNotice(t); } commit() },
       stop: () => finish(S.timer.total - left()),
-      cancel: () => { S.timer = null; document.title = 'StudyOS'; commit() },
+      cancel: () => { window.studyOSCancelTimerNotification?.(); S.timer = null; document.title = 'StudyOS'; commit() },
       export: () => { S.backup = today(); save(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'studyos-backup-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); render() },
       import: () => $('#jsonFile').click(),
       reset: () => { if (confirm(T('كل بياناتك هتتمسح. متأكد؟', 'All your data will be erased. Continue?'))) { const g = S.lang; S = fresh(); S.lang = g; commit(T('اتمسح كل شي', 'Everything erased')) } },
@@ -1828,7 +1853,12 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       if (!e.target.closest('.top')) $('#results').hidden = true;
       if (!e.target.closest('.side')) closeMenu();
     });
-    $('#ava').addEventListener('keydown', e => { if (e.key === 'Enter') A.avatar() });
+    addEventListener('keydown', e => {
+      const target = e.target, editing = target.matches?.('input,textarea,select,[contenteditable=true]');
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('#q').focus(); $('#q').select(); }
+      else if (e.key === 'Escape') { if (!$('.side').classList.contains('open')) { $('#results').hidden = true; $('#q').blur(); } else { closeMenu(); $('#moreBtn').focus(); } }
+      else if (!editing && e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); $('#q').focus(); }
+    });
     document.addEventListener('change', e => {
       const el = e.target, k = el.dataset.change; if (!k) return;
       if (k === 'weight') { S.subs[subject].w = +el.value; commit() }
@@ -1865,7 +1895,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       ...S.tasks.map(t => [t.text, T('مهمة', 'Task'), 'tasks', 0, t.text]), ...S.labs.map(l => [l.title, T('لاب', 'Lab'), 'subject', l.s, l.title + ' ' + l.note]),
       ...S.exams.map(x => [NAMES[x.s] + ' — ' + typeName(x.type), T('امتحان', 'Exam'), 'exams', 0, NAMES[x.s] + ' ' + typeName(x.type)])];
       const hit = all.filter(x => x[4].toLowerCase().includes(q)).slice(0, 12);
-      box.innerHTML = hit.map(x => `<button data-act="result" data-p="${x[2]}" data-s="${x[3]}" data-li="${x[5] ?? ''}"><span>${esc(x[0])}</span><span class="pill">${x[1]}</span></button>`).join('') || '<p style="padding:10px">' + T('ما في نتائج', 'No results') + '</p>';
+      box.innerHTML = hit.map(x => `<button role="option" data-act="result" data-p="${x[2]}" data-s="${x[3]}" data-li="${x[5] ?? ''}"><span>${esc(x[0])}</span><span class="pill">${x[1]}</span></button>`).join('') || '<p style="padding:10px">' + T('ما في نتائج', 'No results') + '</p>';
       box.hidden = false;
     });
     $('#imgFile').addEventListener('change', e => {
@@ -1892,8 +1922,10 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       }
     });
     addEventListener('pageshow', () => { const t = S.timer; if (t?.end && left() <= 0) { beep(); finish(t.total); } else if (t?.end) timerBackgroundNotice(t); });
+    addEventListener('hashchange', () => { const p = decodeURIComponent(location.hash.slice(1)); if (V[p] && p !== page) go(p, false); });
     render();
   </script>
+  <script src="lib/studyos-reminders.js"></script>
   <script src="pwa.js"></script>
   <script src="studyos-subjects.js"></script>
   <script src="studyos-ui.js"></script>

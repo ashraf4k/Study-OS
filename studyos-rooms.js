@@ -56,7 +56,7 @@
       const nick = name || (code === watching && members.find(m => m.id === me.uid)?.name) || localStorage.getItem('studyos_nick');
       const key = [me.uid, week(), myMinutes(), nick, me.photoURL || ''].join();
       if (!nick || key === sent[code]) continue;
-      await fs.setDoc(memberRef(code), { name: nick, photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp() });
+      await fs.setDoc(memberRef(code), { name: nick, photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp() }, { merge: true });
       sent[code] = key;
     }
   }
@@ -121,6 +121,8 @@
     // total = time left, so a late joiner is only credited for what they study
     pick.s = +el.value; S.last = pick.s;
     S.timer = { s: pick.s, total: rem, left: rem, end: room.endsAt };
+    window.studyOSPrimeAudio?.();
+    window.studyOSScheduleTimerNotification?.(S.timer.end, T('انتهت جلسة الغرفة', 'Study room session ended'), T('ارجع إلى StudyOS لتسجيل وقت التركيز', 'Return to StudyOS to log your focus time'), '#focus');
     markRoomSessionActive(S.timer);
     save(); go('focus');
   }
@@ -155,12 +157,15 @@
   A.rotateRoom = async () => {
     if (!room || room.owner !== me?.uid) return;
     if (!confirm(T('سيتم إنشاء كود جديد، وسيحتاج الأعضاء للانضمام بالكود الجديد. متأكد؟', 'A new code will be created and members must rejoin. Continue?'))) return;
+    if (members.length + 3 > 500) return toast(T('الغرفة كبيرة جداً لتغيير الكود بأمان. أزل بعض الأعضاء أولاً.', 'This room is too large to rotate safely. Remove some members first.'));
     const old = S.room, code = [...crypto.getRandomValues(new Uint8Array(8))].map(b => ABC[b % 32]).join('');
     try {
-      await fs.setDoc(roomRef(code), { name: room.name, owner: me.uid });
-      await fs.setDoc(fs.doc(db, 'rooms', code, 'members', me.uid), { name: localStorage.getItem('studyos_nick') || me.displayName || 'Admin', photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp() });
-      for (const m of members.filter(x => x.id !== me.uid)) await fs.deleteDoc(fs.doc(db, 'rooms', old, 'members', m.id));
-      await fs.deleteDoc(roomRef(old));
+      const batch = fs.writeBatch(db), nick = localStorage.getItem('studyos_nick') || me.displayName || 'Admin';
+      batch.set(roomRef(code), { name: room.name, owner: me.uid });
+      batch.set(fs.doc(db, 'rooms', code, 'members', me.uid), { name: nick, photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp() });
+      members.forEach(m => batch.delete(fs.doc(db, 'rooms', old, 'members', m.id)));
+      batch.delete(roomRef(old));
+      await batch.commit();
       S.rooms = (S.rooms || []).map(x => x === old ? code : x); S.room = code; names[code] = room.name; stop(); commit(T('تم تغيير كود الغرفة', 'Room code regenerated'));
     } catch (e) { fail(e); }
   };
@@ -202,7 +207,11 @@
       } else if (f.title.trim()) {
         const code = [...crypto.getRandomValues(new Uint8Array(8))].map(b => ABC[b % 32]).join('');
         await fs.setDoc(roomRef(code), { name: f.title.trim(), owner: me.uid });
-        await enter(code, nick);
+        try { await enter(code, nick); }
+        catch (err) {
+          try { const created = await fs.getDoc(roomRef(code)); if (created.exists() && created.data().owner === me.uid) await fs.deleteDoc(roomRef(code)); } catch (cleanupError) { console.warn('Could not clean up an incomplete room', cleanupError); }
+          throw err;
+        }
       }
     } catch (err) { fail(err); }
   });

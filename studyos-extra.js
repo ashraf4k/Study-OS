@@ -8,15 +8,15 @@
     if (!u) return base();
     const input = (name, type, label, extra = '') => `<input class="field" name="${name}" type="${type}" placeholder="${label}" aria-label="${label}" required ${extra}>`;
     const hasPassword = u.providerData.some(p => p.providerId === 'password');
-    return base() + `<h2>${T('ملفي الشخصي', 'My profile')}</h2><form class="card stack" data-form="profile">
+    return base() + `<div class="settings-layout" style="margin-top:14px"><section class="settings-section"><h3>${T('ملفي الشخصي', 'My profile')}</h3><form class="stack" data-form="profile">
       ${input('name', 'text', T('اسم المستخدم', 'User name'), `maxlength="40" value="${esc(u.displayName || '')}"`)}
-      <div><button class="btn">${T('احفظ الاسم', 'Save name')}</button> <button type="button" class="btn soft" data-act="avatar">${T('غيّر الصورة', 'Change photo')}</button></div></form>
-      <h2>${T('كلمة المرور', 'Password')}</h2>` + (hasPassword ? `<form class="card stack" data-form="password">
+      <div><button class="btn">${T('احفظ الاسم', 'Save name')}</button> <button type="button" class="btn soft" data-act="avatar">${T('غيّر الصورة', 'Change photo')}</button></div></form></section>
+      <section class="settings-section"><h3>${T('كلمة المرور والأمان', 'Password & security')}</h3>` + (hasPassword ? `<form class="stack" data-form="password">
       ${input('old', 'password', T('كلمة المرور الحالية', 'Current password'), 'autocomplete="current-password"')}
       ${input('pw', 'password', T('كلمة المرور الجديدة', 'New password'), 'autocomplete="new-password"')}
       ${input('pw2', 'password', T('تأكيد كلمة المرور', 'Confirm password'), 'autocomplete="new-password"')}
       <div><button class="btn">${T('غيّر كلمة المرور', 'Change password')}</button></div></form>`
-      : `<div class="card">${T('داخل بـ Google أو Facebook، فكلمة المرور بتتغير من هناك.', 'You signed in with Google or Facebook, so change the password there.')}</div>`);
+      : `<p>${T('داخل بـ Google أو Facebook، فكلمة المرور بتتغير من هناك.', 'You signed in with Google or Facebook, so change the password there.')}</p>`) + `</section></div>`;
   })(V.settings);
 
   document.addEventListener('submit', async e => {
@@ -43,7 +43,14 @@
   const VIEW = 'studyos_view';
   let saved = null;
   try { saved = JSON.parse(sessionStorage.getItem(VIEW)); } catch (e) {}
-  if (saved && V[saved.page] && (saved.page !== 'subject' || S.subs[saved.subject])) ({ page, subject, examId } = saved);
+  const linkedPage = decodeURIComponent(location.hash.slice(1));
+  if (linkedPage && V[linkedPage]) {
+    page = linkedPage;
+    const detail = history.state?.studyOSPage === linkedPage ? history.state : saved?.page === linkedPage ? saved : null;
+    if (Number.isInteger(detail?.subject) && S.subs[detail.subject]) subject = detail.subject;
+    if (detail?.examId != null) examId = detail.examId;
+  }
+  else if (saved && V[saved.page] && (saved.page !== 'subject' || S.subs[saved.subject])) ({ page, subject, examId } = saved);
   const baseRender = window.render;
   window.render = () => {
     baseRender();

@@ -24,7 +24,7 @@ try { messaging = getMessaging(app); } catch (e) { console.info('Firebase Messag
 let pushToken = '', stopPushMessage = null;
 
 // Bump when the app starts saving new fields, so devices pull the account copy again
-const APP_VERSION = 4;
+const APP_VERSION = 5;
 const META = 'studyos_sync';          // {uid, rev, hash} of the last synced copy
 let meta = null;
 try { meta = JSON.parse(localStorage.getItem(META)); } catch (e) {}
@@ -57,6 +57,7 @@ async function disablePush() {
   }
   pushToken = '';
 }
+window.studyOSDisablePush = disablePush;
 
 /* ---------- data helpers ---------- */
 // The running timer and "last opened subject" stay on each device
@@ -98,7 +99,7 @@ function reconcile(remote) {
 }
 async function doPush() {
   if (!user || !dirty() && meta.rev) return;
-  const sent = payload(S), target = ref, base = meta.rev;
+  const sent = payload(S), target = ref, base = meta.rev, uid = user.uid, syncMeta = meta;
   if (new Blob([sent]).size > 1000000) return setStatus('البيانات أكبر من حد المزامنة', 'Data exceeds the sync limit');
   busy = true; setStatus('بيحفظ…', 'Saving…');
   try {
@@ -107,12 +108,14 @@ async function doPush() {
       if ((d.exists() ? d.data().rev : 0) !== base) throw new Error('stale');
       tx.set(target, { data: sent, rev: base + 1, updatedAt: serverTimestamp() });
     });
+    if (user?.uid !== uid || meta !== syncMeta || ref !== target) return;
     meta.rev = base + 1; meta.hash = hash(sent); putLocal(); setStatus('متزامن', 'Synced');
     if (dirty()) schedule();
   } catch (e) {
+    if (user?.uid !== uid || meta !== syncMeta || ref !== target) return;
     if (e.message === 'stale') {
       const d = await getDocFromServer(target);
-      setTimeout(() => reconcile(d.exists() ? d.data() : null));
+      setTimeout(() => { if (user?.uid === uid && meta === syncMeta && ref === target) reconcile(d.exists() ? d.data() : null); });
       if (!d.exists()) meta.rev = 0;
     } else {
       console.error(e);
@@ -136,13 +139,28 @@ onAuthStateChanged(auth, u => {
   document.querySelector('#gate')?.remove();
   // Another account used this browser: never upload their data into this one
   if (meta && meta.uid !== u.uid) {
-    if (dirty()) localStorage.setItem('studyos_stash_' + meta.uid, JSON.stringify(S));
+    if (dirty()) {
+      try { localStorage.setItem('studyos_stash_' + meta.uid, JSON.stringify(S)); }
+      catch (_) { download(payload(S), 'studyos-account-' + meta.uid + '-device-copy'); }
+    }
     S = blank(); meta = null;
   }
   if (!meta) {
-    meta = { uid: u.uid, rev: 0, hash: hash(payload(blank())) };
+    // A guest or first-time device may already contain real work. Use an empty
+    // sync baseline, but keep that local state so a new account receives it or
+    // an existing account gets the normal explicit conflict choice.
+    meta = { uid: u.uid, rev: 0, hash: hash(payload(blank())), v: APP_VERSION };
     const stash = localStorage.getItem('studyos_stash_' + u.uid);
-    if (stash) { S = clean(JSON.parse(stash)); localStorage.removeItem('studyos_stash_' + u.uid); }
+    if (stash) {
+      try {
+        const saved = clean(JSON.parse(stash));
+        if (!isEmpty()) {
+          try { localStorage.setItem('studyos_guest_stash_' + Date.now(), JSON.stringify(S)); }
+          catch (_) { download(payload(S), 'studyos-guest-device-copy'); }
+        }
+        S = saved; localStorage.removeItem('studyos_stash_' + u.uid);
+      } catch (e) { console.warn('Could not restore the saved device copy', e); }
+    }
   }
   ref = doc(db, 'users', u.uid);
   putLocal(); render(); setStatus('بيزامن…', 'Syncing…');
@@ -180,6 +198,9 @@ function gate(mode = 'in') {
       say(c.includes('email-already') || c.includes('invalid-credential') ? T('تأكد من الإيميل وكلمة المرور', 'Check your email and password')
         : c.includes('too-many') ? T('محاولات كتيرة، انتظر شوية', 'Too many attempts, wait a while')
         : c.includes('different-credential') ? T('الإيميل دا مسجل بطريقة دخول تانية', 'This email uses another sign-in method')
+        : c.includes('network-request') ? T('الاتصال ضعيف. راجع الإنترنت وحاول تاني.', 'Connection problem. Check your internet and try again.')
+        : c.includes('popup-closed') ? T('اتقفل تسجيل الدخول قبل ما يكتمل.', 'The sign-in window closed before it finished.')
+        : c.includes('operation-not-allowed') ? T('طريقة الدخول دي غير مفعّلة حالياً.', 'This sign-in method is not enabled right now.')
         : T('ما تم: ', 'Failed: ') + c);
     }
   };
@@ -244,14 +265,12 @@ window.render = () => {
     $('#ava').replaceChildren(img);
   }
   if (page === 'settings') {
-    if (user) {
-      $('#view .card p').textContent = T('بياناتك محفوظة في حسابك وفي المتصفح ده.', 'Your data is saved to your account and in this browser.');
-    }
-    $('#view h2').insertAdjacentHTML('afterend', `<div class="card stack" style="margin-bottom:14px">
+    const slot = $('#settings-account');
+    if (slot) slot.innerHTML = `<div class="card stack" style="margin-bottom:14px">
       <b>${T('الحساب', 'Account')}</b>
       <p>${user ? esc(name) + '<br><small dir="ltr">' + esc(user.email || '') + '</small>' : T('سجّل دخولك عشان تلقى بياناتك في أي جهاز', 'Sign in to access your data on any device')}</p>
       <small id="syncState"></small>
-      <div><button class="btn" data-act="${user ? 'logout' : 'login'}">${user ? T('تسجيل الخروج', 'Sign out') : T('دخول بـ Google', 'Sign in with Google')}</button></div></div>`);
+      <div><button class="btn" data-act="${user ? 'logout' : 'login'}">${user ? T('تسجيل الخروج', 'Sign out') : T('دخول بـ Google', 'Sign in with Google')}</button></div></div>`;
   }
   paint();
 };
