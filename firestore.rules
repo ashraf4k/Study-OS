@@ -48,7 +48,8 @@ service cloud.firestore {
       allow delete: if isOwner(roomId);
 
       match /members/{uid} {
-        allow read: if isMember(roomId) || isOwner(roomId);
+        allow get: if signedIn() && (request.auth.uid == uid || isMember(roomId) || isOwner(roomId));
+        allow list: if isMember(roomId) || isOwner(roomId);
         allow create: if signedIn()
           && request.auth.uid == uid
           && exists(roomPath(roomId))

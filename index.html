@@ -1391,6 +1391,7 @@
 
   <div class="shell">
     <aside class="side">
+      <span class="mobile-nav-indicator" id="navIndicator" aria-hidden="true"></span>
       <div class="brand" aria-label="مَدار — Madar"><b>مَدار</b><span>Madar</span></div>
       <div class="me">
       <button type="button" class="ava" data-act="avatar" id="ava" aria-label="غيّر الصورة">أ</button>
@@ -1756,13 +1757,17 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       $('#q').setAttribute('aria-label', T('بحث سريع', 'Quick search')); $('#results').setAttribute('aria-label', T('نتائج البحث', 'Search results'));
       const badge = { review: dues().length, tasks: S.tasks.filter(t => !t.done).length, labs: S.labs.filter(t => t.st !== 'done').length };
       const cur = page === 'subject' ? 'subjects' : page === 'prep' ? 'exams' : page;
-      const btn = p => `<button class="${cur === p[0] ? 'on' : ''} ${['home', 'subjects', 'review', 'focus'].includes(p[0]) ? 'tab' : ''}" data-act="go" data-p="${p[0]}" ${cur === p[0] ? 'aria-current="page"' : ''}>${ic(p[2])}<span>${p[1]}</span>${badge[p[0]] ? `<span class="badge">${badge[p[0]]}</span>` : ''}</button>`;
+      const coreTabs = ['home', 'subjects', 'review', 'focus'];
+      const btn = p => `<button class="${cur === p[0] ? 'on' : ''} ${coreTabs.includes(p[0]) ? 'tab' : ''}" data-act="go" data-p="${p[0]}" ${cur === p[0] ? 'aria-current="page"' : ''}>${ic(p[2])}<span>${p[1]}</span>${badge[p[0]] ? `<span class="badge">${badge[p[0]]}</span>` : ''}</button>`;
       $('#nav').innerHTML = GROUPS.map(([n, a]) => `<span class="grp">${T(...n)}</span>` + a.map(x => btn(PAGES[x])).join('')).join('');
       $('#nav').setAttribute('aria-label', T('التنقل الرئيسي', 'Main navigation'));
       $('#foot').innerHTML = btn(PAGES[10]) + `<button data-act="theme">${ic('moon')}<span>${S.theme === 'dark' ? T('الوضع النهاري', 'Light mode') : T('الوضع الليلي', 'Dark mode')}</span></button>`;
       $('#ava').innerHTML = S.avatar ? `<img src="${S.avatar}" alt="">` : T('أ', 'A');
       $('#view').innerHTML = V[page]();
       $('#moreBtn').innerHTML = ic('plus') + '<span>' + T('المزيد', 'More') + '</span>';
+      $('#moreBtn').classList.toggle('on', !coreTabs.includes(cur));
+      if (!coreTabs.includes(cur)) $('#moreBtn').setAttribute('aria-current', 'page');
+      else $('#moreBtn').removeAttribute('aria-current');
     }
     const closeMenu = () => { $('.side').classList.remove('open'); $('#moreBtn').setAttribute('aria-expanded', 'false') };
     function go(p, track = true) {

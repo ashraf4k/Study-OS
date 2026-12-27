@@ -61,8 +61,24 @@
     } finally { directoryBusy = false; redraw(); }
   }
   function stop() { subs.forEach(f => f()); subs = []; watching = room = null; members = []; sent = {}; roomReady = false; }
+  function removeStaleRoom(code) {
+    if (!me || (!S.rooms?.includes(code) && S.room !== code)) return;
+    const wasCurrent = S.room === code;
+    S.rooms = (S.rooms || []).filter(c => c !== code);
+    delete sent[code];
+    if (wasCurrent) {
+      closeRoomSettings();
+      stop();
+      if (S.rooms.length) S.room = S.rooms[0];
+      else { delete S.room; delete S.rooms; }
+    }
+    save();
+    render();
+    if (wasCurrent) toast(T('تمت إزالتك من الغرفة، ولن تنضم مجدداً إلا باختيارك.', 'You were removed from this room. You can only rejoin by choosing to join again.'));
+  }
   function watch() {
     stop(); watching = S.room;
+    const code = watching;
     subs = [
       fs.onSnapshot(roomRef(watching), d => {
         const next = d.data() || null;
@@ -73,17 +89,20 @@
         if (room) { names[d.id] = room.name; localStorage.setItem('studyos_room_names', JSON.stringify(names)); }
         redraw();
       }, fail),
-      fs.onSnapshot(fs.collection(db, 'rooms', watching, 'members'), q => { members = q.docs.map(d => ({ id: d.id, ...d.data() })); redraw(); }, fail)
+      fs.onSnapshot(fs.collection(db, 'rooms', watching, 'members'), q => { members = q.docs.map(d => ({ id: d.id, ...d.data() })); redraw(); }, e => { if (e?.code === 'permission-denied') removeStaleRoom(code); else fail(e); }),
+      fs.onSnapshot(memberRef(watching), d => { if (!d.exists()) removeStaleRoom(code); }, e => { if (e?.code === 'permission-denied') removeStaleRoom(code); else fail(e); })
     ];
     publish().catch(fail);
   }
   async function publish(name, onlyCode) {
     if (!me) return;
     for (const code of onlyCode ? [onlyCode] : S.rooms || []) {
+      const ref = memberRef(code), current = await fs.getDoc(ref);
+      if (!current.exists()) { removeStaleRoom(code); continue; }
       const nick = name || (code === watching && members.find(m => m.id === me.uid)?.name) || localStorage.getItem('studyos_nick');
       const key = [me.uid, week(), myMinutes(), nick, me.photoURL || ''].join();
       if (!nick || key === sent[code]) continue;
-      await fs.setDoc(memberRef(code), { name: nick, photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp(), roomCode: code }, { merge: true });
+      await fs.updateDoc(ref, { name: nick, photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp(), roomCode: code });
       sent[code] = key;
     }
   }
@@ -92,7 +111,10 @@
     localStorage.setItem('studyos_nick', name);
     S.rooms = [...new Set([...before.rooms, code])]; S.room = code;
     delete sent[code];
-    try { await publish(name, code); } catch (e) { Object.assign(S, before); throw e; }
+    try {
+      await fs.setDoc(memberRef(code), { name, photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp(), roomCode: code }, { merge: true });
+      sent[code] = [me.uid, week(), myMinutes(), name, me.photoURL || ''].join();
+    } catch (e) { Object.assign(S, before); throw e; }
     localStorage.removeItem('studyos_invite');
     adding = false; commit();
   }

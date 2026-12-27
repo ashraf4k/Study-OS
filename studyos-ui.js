@@ -36,23 +36,22 @@
   .settings-section h3{font-size:15px;margin:0}.settings-section>p{font-size:12px;color:var(--ink2)}.settings-section .set{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:46px;border-bottom:1px solid var(--line);padding:5px 0}
   .settings-section .set:last-child{border-bottom:0}.set>span{display:block;min-width:0}.set small{display:block;color:var(--mute);font-size:11px}.set input[type=checkbox]{width:22px;height:22px;accent-color:var(--blue);flex:none}.set input[type=time]{width:142px;max-width:45%;direction:ltr}.set input[type=color]{width:46px;height:34px;border:0;background:none;padding:0}.settings-actions{display:flex;gap:8px;flex-wrap:wrap}.permission-state{border-radius:12px;background:var(--soft);padding:10px 12px;color:var(--ink2);font-size:12px}.permission-state[data-state=granted]{color:var(--ok)}.permission-state[data-state=denied]{color:var(--warn)}
   .reminder-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.reminder-choice{border:1px solid var(--line);border-radius:12px;padding:12px}.reminder-choice .set{border:0;min-height:36px;padding:0}.reminder-choice input[type=time]{max-width:100%;width:100%;margin-top:8px}
-  .view-enter{animation:studyos-page-in .22s ease-out both}@keyframes studyos-page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-  .sk,.layer{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;padding:20px}
-  .layer{display:grid;place-items:center;background:color-mix(in srgb,var(--navy) 85%,transparent)}
+  .view-enter{animation:studyos-page-in .28s cubic-bezier(.2,.72,.25,1) both}@keyframes studyos-page-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+  .layer{position:fixed;inset:0;z-index:60;display:grid;place-items:center;overflow:auto;padding:20px;background:color-mix(in srgb,var(--navy) 85%,transparent)}
   .layer>*{width:min(400px,100%);background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px}
-  .sk div{max-width:900px;margin:0 auto 14px;display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-  .sk i{height:110px;border-radius:16px;background:linear-gradient(100deg,var(--line) 40%,var(--card) 50%,var(--line) 60%) 0 0/300% 100%;animation:sh 1.2s infinite linear}
-  .sk i.w{grid-column:1/-1;height:64px}@keyframes sh{to{background-position:-150% 0}}
-  @media(prefers-reduced-motion:reduce){.view-enter,.sk i{animation:none!important}.btn,.field,.chips button,.item,.folder{transition:none!important}}
+  @media(prefers-reduced-motion:reduce){.view-enter{animation:none!important}.btn,.field,.chips button,.item,.folder{transition:none!important}}
   @media(max-width:860px){
     .settings-layout{grid-template-columns:1fr}.reminder-pair{grid-template-columns:1fr 1fr}
     body{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
     .side:not(.open){inset:auto 12px calc(10px + env(safe-area-inset-bottom)) 12px;border-radius:26px!important;overflow:visible;padding:6px;background:var(--card);color:var(--mute);box-shadow:0 10px 32px rgba(6,35,90,.25)}
-    .side:not(.open) .nav button.tab,.side:not(.open) .more{align-items:center;background:none;box-shadow:none;color:var(--mute)}
-    .side:not(.open) .nav button.on{color:var(--blue);font-weight:700}
+    .side:not(.open) .nav button.tab,.side:not(.open) .more{align-items:center;background:none;box-shadow:none;color:var(--mute);position:relative;z-index:1}
+    .side:not(.open) .nav button.on,.side:not(.open) .more.on{color:var(--blue);font-weight:700}
+    .side:not(.open) .nav button.on svg,.side:not(.open) .more.on svg{color:#fff}
+    .side:not(.open) #nav,.side:not(.open) #foot,.side:not(.open) #moreBtn{position:relative;z-index:1}
     .side:not(.open) [data-p=home]{order:1}.side:not(.open) [data-p=subjects]{order:2}.side:not(.open) [data-p=focus]{order:3}
     .side:not(.open) [data-p=review]{order:4}.side:not(.open) .more{order:5}
-    .side:not(.open) [data-p=focus] svg{width:52px;height:52px;padding:13px;margin-top:-30px;border-radius:50%;background:var(--blue);color:#fff;border:4px solid var(--card)}
+    .mobile-nav-indicator{display:block;position:absolute;z-index:0;top:-12px;left:0;width:44px;height:44px;border-radius:50%;background:var(--blue);box-shadow:0 5px 16px color-mix(in srgb,var(--blue) 32%,transparent);pointer-events:none;opacity:0;transform:translate3d(var(--nav-indicator-x,-60px),0,0);transition:transform .34s cubic-bezier(.22,.75,.2,1),opacity .12s ease}
+    .side.open .mobile-nav-indicator{opacity:0!important;transition:none}
     .side.open{bottom:0}.side.open .more{align-items:center}
     .toast{bottom:110px}main{padding:12px 14px}.tile{min-height:120px}
   }
@@ -60,13 +59,8 @@
   `;
   document.head.append(css);
 
-  const sk = document.createElement('div');
-  sk.className = 'sk';
-  sk.setAttribute('aria-hidden', 'true');
-  sk.innerHTML = '<div><i class="w"></i><i></i><i></i><i class="w"></i><i></i><i></i></div>';
-  document.body.append(sk);
-  window.ready = () => sk.remove();
-  setTimeout(window.ready, 4000);
+  // The app renders its saved local data immediately; network status is shown only when a real sync is in progress.
+  window.ready = () => {};
 
   const hasUserContent = () => S.tasks.length || S.labs.length || S.exams.length || S.slots.length || S.sessions.length || S.notes.length ||
     S.subs.some(s => s.lecs.some(l => l.att || l.r?.some(Boolean) || l.title || l.link || l.note || l.q));
@@ -175,11 +169,28 @@
   A.replay = () => window.guide(true);
   A.testAlarm = () => window.studyOSPlayAlarm?.(true);
   let applied;
+  function updateMobileNavIndicator() {
+    const side = document.querySelector('.side'), marker = document.getElementById('navIndicator');
+    if (!side || !marker) return;
+    if (!matchMedia('(max-width: 860px)').matches || side.classList.contains('open')) { marker.style.opacity = '0'; return; }
+    const target = side.querySelector('#nav button.on.tab') || side.querySelector('#moreBtn.on');
+    if (!target) { marker.style.opacity = '0'; return; }
+    const sideRect = side.getBoundingClientRect(), targetRect = target.getBoundingClientRect();
+    marker.style.setProperty('--nav-indicator-x', `${targetRect.left + targetRect.width / 2 - sideRect.left - marker.offsetWidth / 2}px`);
+    marker.style.opacity = '1';
+  }
+  window.studyOSUpdateNavIndicator = updateMobileNavIndicator;
+  const sideForIndicator = document.querySelector('.side');
+  if (sideForIndicator) new MutationObserver(() => requestAnimationFrame(updateMobileNavIndicator)).observe(sideForIndicator, { attributes: true, attributeFilter: ['class'] });
+  addEventListener('resize', updateMobileNavIndicator);
+  addEventListener('orientationchange', updateMobileNavIndicator);
+  document.addEventListener('click', e => { if (e.target.closest('.side')) requestAnimationFrame(updateMobileNavIndicator); });
   const baseRender = window.render;
   window.render = () => {
     const p = prefs(), h = document.documentElement;
     if (applied !== p.focus) pick.min = applied = p.focus;
     baseRender();
+    requestAnimationFrame(updateMobileNavIndicator);
     h.dataset.palette = p.palette;
     if (p.palette === 'custom') h.style.setProperty('--blue', p.accent); else h.style.removeProperty('--blue');
     document.body.style.fontSize = p.font + 'px';
