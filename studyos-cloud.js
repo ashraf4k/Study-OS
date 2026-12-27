@@ -18,6 +18,7 @@ const app = initializeApp({
   appId: "1:412786507452:web:c39b3e8a620dfe84709ab9"
 });
 const auth = getAuth(app), db = getFirestore(app);
+window.dispatchEvent(new Event('studyos:firebase-ready'));
 const VAPID_KEY = window.STUDYOS_FCM_VAPID_KEY || '';
 let messaging = null;
 try { messaging = getMessaging(app); } catch (e) { console.info('Firebase Messaging is not supported here'); }

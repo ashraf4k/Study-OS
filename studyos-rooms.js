@@ -1,8 +1,9 @@
 /* StudyOS study rooms: invite code, shared Pomodoro, weekly ranking. */
 (() => {
   const CODE = /^[A-Z2-9]{8}$/, ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  const CDN = 'https://www.gstatic.com/firebase/13.5.0/firebase-';
+  const CDN = 'https://www.gstatic.com/firebasejs/13.5.0/firebase-';
   let fs, db, me = null, loading, room = null, members = [], subs = [], watching = null, sent = {}, timer, adding = false, known = false, roomReady = false;
+  let loadError = false;
   let settingsLayer = null, settingsOpener = null;
   let publicRooms = [], directoryBusy = false, directoryFetchedAt = 0, directoryError = '';
   const MAX_ROOMS = 2, names = JSON.parse(localStorage.getItem('studyos_room_names') || '{}');
@@ -16,8 +17,10 @@
   const baseClean = window.clean;
   window.clean = o => {
     const s = baseClean(o), list = Array.isArray(o?.rooms) ? o.rooms : [o?.room];
-    const rooms = [...new Set(list.filter(c => CODE.test(c)))].slice(0, MAX_ROOMS);
-    if (rooms.length) { s.rooms = rooms; s.room = rooms.includes(o.room) ? o.room : rooms[0]; }
+    const normalize = c => typeof c === 'string' ? c.trim().toUpperCase() : '';
+    const rooms = [...new Set(list.map(normalize).filter(c => CODE.test(c)))].slice(0, MAX_ROOMS);
+    const selected = normalize(o?.room);
+    if (rooms.length) { s.rooms = rooms; s.room = rooms.includes(selected) ? selected : rooms[0]; }
     return s;
   };
 
@@ -28,11 +31,21 @@
   const redraw = () => { if (page === 'rooms') render(); if (settingsLayer) refreshSettingsDialog(); };
   const fail = e => { console.error(e); toast(T('تعذر إكمال العملية. تحقق من الاتصال وقواعد Firestore.', 'Failed, check connection and Firestore rules')); };
 
+  function waitForApp(a) {
+    if (a.getApps().length) return Promise.resolve(a.getApp());
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => { removeEventListener('studyos:firebase-ready', ready); reject(new Error('Firebase initialization timed out')); }, 15000);
+      function ready() { clearTimeout(timer); removeEventListener('studyos:firebase-ready', ready); try { resolve(a.getApp()); } catch (e) { reject(e); } }
+      addEventListener('studyos:firebase-ready', ready);
+      if (a.getApps().length) ready();
+    });
+  }
   function load() {
-    return loading ||= Promise.all([import(CDN + 'app.js'), import(CDN + 'auth.js'), import(CDN + 'firestore.js')]).then(([a, au, f]) => {
-      fs = f; db = f.getFirestore(a.getApp());
-      au.onAuthStateChanged(au.getAuth(a.getApp()), u => { me = u; known = true; if (!u) stop(); redraw(); });
-    }).catch(e => { loading = null; fail(e); });
+    return loading ||= Promise.all([import(CDN + 'app.js'), import(CDN + 'auth.js'), import(CDN + 'firestore.js')]).then(async ([a, au, f]) => {
+      const app = await waitForApp(a);
+      fs = f; db = f.getFirestore(app);
+      au.onAuthStateChanged(au.getAuth(app), u => { me = u; known = true; if (!u) stop(); redraw(); });
+    }).catch(e => { loading = null; loadError = true; console.error('Could not load study rooms', e); redraw(); });
   }
   async function loadPublicRooms(force = false) {
     if (!me || !fs || directoryBusy || (!force && Date.now() - directoryFetchedAt < 60000)) return;
@@ -62,11 +75,11 @@
       }, fail),
       fs.onSnapshot(fs.collection(db, 'rooms', watching, 'members'), q => { members = q.docs.map(d => ({ id: d.id, ...d.data() })); redraw(); }, fail)
     ];
-    publish();
+    publish().catch(fail);
   }
-  async function publish(name) {
+  async function publish(name, onlyCode) {
     if (!me) return;
-    for (const code of S.rooms || []) {
+    for (const code of onlyCode ? [onlyCode] : S.rooms || []) {
       const nick = name || (code === watching && members.find(m => m.id === me.uid)?.name) || localStorage.getItem('studyos_nick');
       const key = [me.uid, week(), myMinutes(), nick, me.photoURL || ''].join();
       if (!nick || key === sent[code]) continue;
@@ -79,7 +92,7 @@
     localStorage.setItem('studyos_nick', name);
     S.rooms = [...new Set([...before.rooms, code])]; S.room = code;
     delete sent[code];
-    try { await publish(name); } catch (e) { Object.assign(S, before); throw e; }
+    try { await publish(name, code); } catch (e) { Object.assign(S, before); throw e; }
     localStorage.removeItem('studyos_invite');
     adding = false; commit();
   }
@@ -178,6 +191,7 @@
 
   V.rooms = () => {
     roomCss();
+    if (loadError) return `<div class="rooms-page">${roomIntro()}${empty(T('تعذّر تحميل الغرف. تحقّق من اتصال الإنترنت ثم حاول مجدداً.', 'Could not load rooms. Check your internet connection and try again.'), `<p><button class="btn" data-act="retryRooms">${T('إعادة المحاولة', 'Try again')}</button></p>`)}</div>`;
     if (!known) return `<div class="rooms-page">${roomIntro()}${empty(T('جارٍ التحميل…', 'Loading…'), '')}</div>`;
     if (!me) return `<div class="rooms-page">${roomIntro()}${empty(T('يلزم تسجيل الدخول لاستخدام الغرف.', 'Study rooms need an account'), `<p><button class="btn" data-act="login">${T('تسجيل الدخول', 'Sign in')}</button></p>`)}</div>`;
     const mine = S.rooms || [], invite = localStorage.getItem('studyos_invite') || '';
@@ -205,6 +219,7 @@
     return `<div class="rooms-page">${roomIntro()}${roomTabs(mine, invite)}<section class="rm-hero"><div class="rm-hero-top"><div><span class="rm-kicker">${T('مساحة المذاكرة', 'YOUR FOCUS ROOM')}</span><h2>${roomName}</h2><div class="rm-room-meta"><span>${members.length} ${T('أعضاء', 'members')}</span><span aria-hidden="true">·</span><span>${T('كود الغرفة', 'Room code')}</span><code class="rm-code">${esc(S.room)}</code></div></div><div class="rm-hero-actions"><button class="btn rm-invite" data-act="copyInvite">${ic('share')}${T('ادعُ مجموعتك', 'Invite your group')}</button>${owner ? `<button class="btn rm-settings" data-act="roomSettings" aria-haspopup="dialog">${ic('gear')}${T('إعدادات الغرفة', 'Room settings')}</button>` : ''}</div></div><div class="rm-stats"><div class="rm-stat"><span class="rm-stat-mark" aria-hidden="true">${ic('users')}</span><div><strong>${members.length}</strong><small>${T('عضو في الغرفة', 'Room members')}</small></div></div><div class="rm-stat"><span class="rm-stat-mark" aria-hidden="true">${ic('clock')}</span><div><strong>${active.length}</strong><small>${T('في جلسة الآن', 'Focusing now')}</small></div></div><div class="rm-stat"><span class="rm-stat-mark" aria-hidden="true">${ic('chart')}</span><div><strong>${studyTime(myMinutes())}</strong><small>${T('إنجازك هذا الأسبوع', 'Your time this week')}</small></div></div></div></section><div class="rm-layout"><div class="rm-column">${sessionPanel}<section class="rm-panel"><div class="rm-panel-head"><div><h3>${T('أعضاء الغرفة', 'Room members')}</h3><p>${T('تابع حضور الأعضاء وبداية جلسات التركيز.', 'See who is here and who has started focusing.')}</p></div><span class="pill ${active.length?'ok':''}">${active.length} ${T('في جلسة الآن', 'focusing')}</span></div><div class="rm-member-list">${memberRows}</div><div class="rm-you"><div><div class="rm-you-label">${T('اسمك الظاهر في الغرفة', 'Your name in this room')}</div><small style="font-size:10px;color:var(--mute)">${youName}</small></div><form data-form="roomNick" class="inline-form"><input class="field" name="name" maxlength="30" value="${youName}" required aria-label="${T('اسمك في الغرفة', 'Your room name')}"><button class="btn soft" type="submit">${T('حدّث اسمي', 'Update name')}</button></form></div></section></div><div class="rm-column rm-column-side"><section class="rm-panel"><div class="rm-panel-head"><div><h3>${T('ترتيب الأسبوع', 'Weekly ranking')}</h3><p>${T('مجموع دقائق التركيز من يوم السبت.', 'Focus time counted from Saturday.')}</p></div><span class="pill">${T('هذا الأسبوع', 'This week')}</span></div><div class="rm-ranking">${rankRows}</div></section><section class="rm-panel"><div class="rm-panel-head"><div><h3>${T('اختصار الغرفة', 'Room shortcuts')}</h3><p>${T('الأشياء الأساسية في متناول يدك.', 'Your room essentials, close at hand.')}</p></div></div><div class="rm-column" style="gap:8px"><button class="btn soft" data-act="copyInvite">${T('انسخ رابط دعوة', 'Copy invite link')}</button>${mine.length < MAX_ROOMS ? `<button class="btn soft" data-act="addRoom">＋ ${T('انضم لغرفة ثانية', 'Add a second room')}</button>` : ''}<button class="link rm-leave" data-act="leaveRoom">${T('غادر الغرفة', 'Leave this room')}</button></div></section></div></div></div>`;
   };
 
+  A.retryRooms = () => location.reload();
   A.addRoom = () => { adding = true; render(); };
   A.refreshPublic = () => { directoryFetchedAt = 0; loadPublicRooms(true); };
   A.joinPublic = async d => {
@@ -272,16 +287,27 @@
     if (!confirm(T('سيُنشأ رمز جديد، وسيحتاج الأعضاء إلى استخدامه للانضمام مجدداً. هل أنت متأكد؟', 'A new invite code will be created, and members will need it to rejoin. Continue?'))) return;
     if (members.length + 3 > 500) return toast(T('الغرفة كبيرة جداً لتغيير الكود بأمان. أزل بعض الأعضاء أولاً.', 'This room is too large to rotate safely. Remove some members first.'));
     const old = S.room, code = [...crypto.getRandomValues(new Uint8Array(8))].map(b => ABC[b % 32]).join('');
+    const previousRoom = { name: room.name, visibility: room.visibility === 'public' ? 'public' : 'private' };
+    let staged = false;
     try {
       const batch = fs.writeBatch(db), nick = localStorage.getItem('studyos_nick') || me.displayName || 'Admin';
-      batch.set(roomRef(code), { name: room.name, owner: me.uid, visibility: room.visibility === 'public' ? 'public' : 'private' });
+      await fs.runTransaction(db, async tx => {
+        if ((await tx.get(roomRef(code))).exists()) throw new Error('Generated room code is already in use');
+        tx.set(roomRef(code), { name: previousRoom.name, owner: me.uid, visibility: 'private' });
+      });
+      staged = true;
       batch.set(fs.doc(db, 'rooms', code, 'members', me.uid), { name: nick, photo: me.photoURL || '', week: week(), minutes: myMinutes(), at: fs.serverTimestamp(), roomCode: code });
+      if (previousRoom.visibility === 'public') batch.update(roomRef(code), { visibility: 'public' });
       members.forEach(m => batch.delete(fs.doc(db, 'rooms', old, 'members', m.id)));
       batch.delete(roomRef(old));
       await batch.commit();
+      staged = false;
       closeRoomSettings();
-      S.rooms = (S.rooms || []).map(x => x === old ? code : x); S.room = code; names[code] = room.name; stop(); commit(T('تم تغيير كود الغرفة', 'Room code regenerated'));
-    } catch (e) { fail(e); }
+      S.rooms = (S.rooms || []).map(x => x === old ? code : x); S.room = code; names[code] = previousRoom.name; stop(); commit(T('تم تغيير كود الغرفة', 'Room code regenerated'));
+    } catch (e) {
+      if (staged) { try { await fs.deleteDoc(roomRef(code)); } catch (cleanupError) { console.error('Could not remove incomplete room', cleanupError); } }
+      fail(e);
+    }
   };
   A.copyInvite = () => {
     const url = location.origin + location.pathname + '?room=' + S.room;
@@ -355,7 +381,7 @@
   const baseRender = window.render;
   window.render = () => {
     baseRender();
-    if (page === 'rooms' || S.room) load();
+    if (!loadError && (page === 'rooms' || S.room)) load();
     if (me && S.room && watching !== S.room) watch();
     if (me && page === 'rooms') loadPublicRooms();
     if (page === 'rooms' && window.studyOSMotivationNote) { const root = document.querySelector('#view .rooms-page'); if (root) root.insertAdjacentHTML('beforeend', window.studyOSMotivationNote('rooms')); }
