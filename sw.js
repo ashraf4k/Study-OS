@@ -1,6 +1,6 @@
 /* StudyOS offline support, FCM messages, and best-effort background timer notifications. */
-const CACHE = 'studyos-v11';
-const FILES = ['./', 'index.html', 'lib/studyos-reminders.js', 'studyos-subjects.js', 'studyos-cloud.js', 'pwa.js', 'studyos-ui.js', 'studyos-rooms.js', 'studyos-extra.js', 'manifest.json', 'privacy.html', 'terms.html', 'data-deletion.html', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'studyos-v13';
+const FILES = ['./', 'index.html', 'lib/studyos-reminders.js', 'studyos-subjects.js', 'studyos-cloud.js', 'pwa.js', 'studyos-ui.js', 'studyos-rooms.js', 'studyos-extra.js', 'studyos-theme.css', 'manifest.json', 'privacy.html', 'terms.html', 'data-deletion.html', 'icon-192.png', 'icon-512.png'];
 const CDN = ['https://www.gstatic.com/firebase/', 'https://fonts.googleapis.com/', 'https://fonts.gstatic.com/'];
 const timerJobs = new Map();
 const appBase = new URL(self.registration.scope);

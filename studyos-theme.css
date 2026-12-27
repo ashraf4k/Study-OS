@@ -1,19 +1,70 @@
-/* StudyOS design tokens. Loaded after the main styles; `html` raises specificity over studyos-ui.js. */
+/* StudyOS design tokens. The palette is selected on html[data-palette]. */
 :root {
-  --r-ctl: 10px;   /* inputs, buttons, chips */
-  --r-card: 16px;  /* cards, rows, panels */
-  --r-hero: 24px;  /* tiles, greeting banner, dialogs */
+  --r-ctl: 10px;
+  --r-card: 14px;
+  --r-hero: 20px;
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
   --fs-xs: 11px; --fs-s: 12px; --fs-m: 14px; --fs-l: 17px; --fs-xl: 26px;
 }
-/* Hierarchy by outline, not by the same soft shadow under everything */
-html .card, html .item, html .form, html .stat, html .folder, html .day, html .panel, html .box {
-  box-shadow: none; border: 1px solid var(--line); border-radius: var(--r-card);
+html[data-palette="green"] {
+  --frame:#eaf1eb; --bg:#f5f8f5; --card:#fff; --soft:#edf3ee; --line:#d7e2d9;
+  --ink:#26372c; --ink2:#52685a; --mute:#74867a; --navy:#28553d; --navy2:#1c412e;
+  --blue:#28734f; --teal:#4b8a65; --ok:#24734e; --warn:#91600d; --bad:#b9434d;
 }
-html .panel { border-radius: var(--r-hero); }
-html .field, html .btn, html .chips button { border-radius: var(--r-ctl); }
-html .tile, html .hello, html .hero, html .layer > * { border-radius: var(--r-hero); }
-/* The one memorable element: what to study next */
-html .hello { border: 0; padding: var(--sp-5); }
-html .hello b { font-size: var(--fs-xl); letter-spacing: -.01em; }
-html h2 { font-size: var(--fs-l); }
+html.dark[data-palette="green"] {
+  --frame:#101712; --bg:#141d17; --card:#1b2820; --soft:#223329; --line:#34483a;
+  --ink:#e6eee7; --ink2:#b4c6b8; --mute:#91a596; --navy:#234b35; --navy2:#193925;
+  --blue:#75bd91; --teal:#78b993; --ok:#74d49a; --warn:#f0bf65; --bad:#ff9298;
+}
+html[data-palette="violet"] {
+  --frame:#efedf6; --bg:#f8f7fb; --card:#fff; --soft:#f1eff7; --line:#dfdbea;
+  --ink:#332f45; --ink2:#625d79; --mute:#89849e; --navy:#4a426d; --navy2:#36304f;
+  --blue:#6758a6; --teal:#8171b6; --ok:#32785f; --warn:#96630f; --bad:#b9435c;
+}
+html.dark[data-palette="violet"] {
+  --frame:#14121b; --bg:#1a1722; --card:#24202f; --soft:#2c273a; --line:#403951;
+  --ink:#eeeaf5; --ink2:#c3bbd5; --mute:#9a91ae; --navy:#38304f; --navy2:#29233c;
+  --blue:#b4a5ef; --teal:#aa9de0; --ok:#71d0a5; --warn:#f0bf65; --bad:#ff929d;
+}
+html[data-palette="orange"] {
+  --frame:#f4eee8; --bg:#fbf8f4; --card:#fff; --soft:#f6f0e9; --line:#e8ddd1;
+  --ink:#3b332b; --ink2:#706153; --mute:#918477; --navy:#68472d; --navy2:#4f3523;
+  --blue:#a75e2b; --teal:#b47745; --ok:#357557; --warn:#9a5a0a; --bad:#b84343;
+}
+html.dark[data-palette="orange"] {
+  --frame:#18130f; --bg:#201a15; --card:#2b231c; --soft:#342a21; --line:#4b3b2d;
+  --ink:#f0e9e0; --ink2:#cdbca9; --mute:#a89886; --navy:#50351f; --navy2:#3b2819;
+  --blue:#e5a36c; --teal:#d09a69; --ok:#75d19a; --warn:#f2bd68; --bad:#ff9292;
+}
+html[data-palette="neutral"] {
+  --frame:#e9ecef; --bg:#f6f7f8; --card:#fff; --soft:#eff1f3; --line:#d9dee3;
+  --ink:#29323a; --ink2:#56636e; --mute:#7e8993; --navy:#3b4a56; --navy2:#2d3942;
+  --blue:#526d82; --teal:#648694; --ok:#34775d; --warn:#91600d; --bad:#b9434d;
+}
+html.dark[data-palette="neutral"] {
+  --frame:#111416; --bg:#181d20; --card:#22292d; --soft:#2b3338; --line:#3b454b;
+  --ink:#e7ecef; --ink2:#bac5cb; --mute:#929fa6; --navy:#34434d; --navy2:#28353d;
+  --blue:#9db8c9; --teal:#92b4bd; --ok:#78d3a7; --warn:#f0bf65; --bad:#ff9298;
+}
+
+/* Quiet hierarchy: outlines and spacing instead of repeated shadows and gradients. */
+html .card, html .item, html .form, html .stat, html .folder, html .day, html .panel, html .box {
+  box-shadow:none;
+  border:1px solid var(--line);
+  border-radius:var(--r-card);
+}
+html .panel { border-radius:var(--r-hero); }
+html .field, html .btn, html .chips button { border-radius:var(--r-ctl); }
+html .tile, html .hello, html .hero, html .layer > * { border-radius:var(--r-hero); }
+html .hello { border:0; padding:var(--sp-5); }
+html .hello b { font-size:var(--fs-xl); letter-spacing:-.01em; }
+html h2 { font-size:var(--fs-l); }
+html .btn { min-height:40px; }
+html .field { min-height:42px; }
+html a { color:var(--blue); }
+html :focus-visible { outline-color:var(--blue); }
+.motivation-note { margin:12px 0; padding:11px 13px; border-inline-start:3px solid var(--teal); background:var(--soft); color:var(--ink2); border-radius:var(--r-ctl); font-size:12px; }
+.legal-links { display:flex; gap:8px; flex-wrap:wrap; }
+.legal-links a { display:inline-flex; align-items:center; min-height:40px; padding:8px 12px; border:1px solid var(--line); border-radius:var(--r-ctl); text-decoration:none; background:var(--soft); color:var(--ink); }
+.palette-select { min-width:min(220px,55vw); }
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }

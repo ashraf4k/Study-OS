@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>StudyOS</title>
+  <title>مَدار — Madar</title>
   <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="manifest" href="manifest.json">
@@ -120,6 +120,13 @@
       height: calc(100vh - 24px);
       overflow-y: auto
     }
+
+    .brand {
+      display:flex; align-items:baseline; justify-content:center; gap:7px;
+      margin:0 12px 18px; color:#fff; letter-spacing:.01em
+    }
+    .brand b { font-size:20px; font-weight:700 }
+    .brand span { font-size:12px; opacity:.78 }
 
     .me {
       text-align: center;
@@ -1321,6 +1328,7 @@
       *,*::before,*::after { transition:none !important; animation:none !important; scroll-behavior:auto !important }
     }
   </style>
+  <link rel="stylesheet" href="studyos-theme.css">
 </head>
 
 <body>
@@ -1383,6 +1391,7 @@
 
   <div class="shell">
     <aside class="side">
+      <div class="brand" aria-label="مَدار — Madar"><b>مَدار</b><span>Madar</span></div>
       <div class="me">
       <button type="button" class="ava" data-act="avatar" id="ava" aria-label="غيّر الصورة">أ</button>
         <b id="meName"></b><small id="meSub"></small>
@@ -1396,7 +1405,6 @@
         <label class="search"><svg class="i" aria-hidden="true">
             <use href="#search" />
           </svg><input id="q" type="search" autocomplete="off" aria-label="بحث سريع" aria-keyshortcuts="Control+K Meta+K"></label>
-        <button class="lang" data-act="lang" id="langBtn"></button>
         <div class="results" id="results" role="listbox" aria-label="نتائج البحث" aria-live="polite" hidden></div>
       </div>
       <div id="view"></div>
@@ -1575,15 +1583,15 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     V.home = () => {
       const d = dues(), t = totals(), k = streak(), open = S.tasks.filter(x => !x.done), slots = S.slots.filter(x => x.day === todayIdx()).sort((a, b) => a.time.localeCompare(b.time));
       const labs = S.labs.filter(x => x.st !== 'done').length, p = pct(t.revs, t.total * 3), set = new Set(S.days);
-      const folders = [['review', 'repeat', PAGEN[2], d.length + T(' مستحقة', ' due'), 0], ['tasks', 'task', PAGEN[7], open.length + T(' مفتوحة', ' open'), 1], ['labs', 'lab', PAGEN[3], labs + T(' ما اتسلّمت', ' pending'), 2], ['notes', 'note', PAGEN[9], S.notes.length + T(' ملاحظة', ' notes'), 3]];
-      const h = new Date().getHours(), hello = h < 5 ? T('لسه صاحي؟', 'Still up?') : h < 12 ? T('صباح الخير', 'Good morning') : h < 17 ? T('مرحباً', 'Welcome back') : T('مساء الخير', 'Good evening');
+      const folders = [['review', 'repeat', PAGEN[2], d.length + T(' مستحقة', ' due'), 0], ['tasks', 'task', PAGEN[7], open.length + T(' مفتوحة', ' open'), 1], ['labs', 'lab', PAGEN[3], labs + T(' غير مسلّمة', ' pending'), 2], ['notes', 'note', PAGEN[9], S.notes.length + T(' ملاحظة', ' notes'), 3]];
+      const h = new Date().getHours(), hello = h < 5 ? T('ما زلت مستيقظاً؟', 'Still up?') : h < 12 ? T('صباح الخير', 'Good morning') : h < 17 ? T('مرحباً', 'Welcome back') : T('مساء الخير', 'Good evening');
       const g = S.goals[period], v = got(period), keys = Object.keys(GOALS).filter(x => g[x] > 0), gp = keys.length ? Math.round(keys.reduce((n, x) => n + Math.min(1, v[x] / g[x]), 0) / keys.length * 100) : 0;
       const lim = [...S.labs.filter(x => x.st !== 'done' && x.due).map(x => [x.due, x.title, 'labs', 'lab', x.s]), ...S.tasks.filter(x => !x.done && x.due).map(x => [x.due, x.text, 'tasks', 'task', x.s])].sort((a, b) => a[0].localeCompare(b[0])).slice(0, 4);
       const best = smart()[0];
       return `<div class="home"><div>
-  <div class="hello"><div><b>${hello}${T('، أشرف', ', Ashraf')}</b><small>${d.length ? T('عندك ' + d.length + ' مراجعة مستحقة', d.length + ' reviews are due') : T('ما عندك مراجعات متأخرة', 'No reviews waiting')}</small></div>
+  <div class="hello"><div><b>${hello}${T('، أشرف', ', Ashraf')}</b><small>${d.length ? T('لديك ' + d.length + ' مراجعة مستحقة', d.length + ' reviews are due') : T('لا توجد مراجعات متأخرة', 'No reviews waiting')}</small></div>
     ${S.last !== null ? `<button class="btn" data-act="open" data-s="${S.last}">${T('تابع المذاكرة', 'Continue studying')}: ${NAMES[S.last]}</button>` : ''}</div>
-  ${best ? `<div class="item" style="margin-bottom:14px"><span class="ico" ${col(best.si)}>${TAGS[best.si]}</span><div class="grow"><small>${T('ابدأ بدي', 'Start with this')}</small><b>${NAMES[best.si]} · ${lecName(best.si, best.li)}</b><small>${best.why.join(' · ')}</small></div><button class="btn soft" data-act="openLec" data-s="${best.si}" data-li="${best.li}">${T('افتحها', 'Open')}</button></div>` : ''}
+  ${best ? `<div class="item" style="margin-bottom:14px"><span class="ico" ${col(best.si)}>${TAGS[best.si]}</span><div class="grow"><small>${T('ابدأ بهذه', 'Start with this')}</small><b>${NAMES[best.si]} · ${lecName(best.si, best.li)}</b><small>${best.why.join(' · ')}</small></div><button class="btn soft" data-act="openLec" data-s="${best.si}" data-li="${best.li}">${T('افتحها', 'Open')}</button></div>` : ''}
   <h2>${period === 'day' ? T('أهداف اليوم', 'Today’s goals') : T('أهداف آخر 7 أيام', 'Goals, last 7 days')}<button class="link" data-act="editGoals">${editGoals ? T('تم', 'Done') : T('عدّل الأهداف', 'Edit goals')}</button></h2>
   <div class="card"><div class="chips">${[['day', T('يومي', 'Daily')], ['week', T('أسبوعي', 'Weekly')]].map(m => `<button class="${period === m[0] ? 'on' : ''}" data-act="period" data-p="${m[0]}">${m[1]}</button>`).join('')}</div>
   <div class="goals"><div class="ring" style="--p:${gp}"><div>${gp}%<small>${T('الإنجاز', 'complete')}</small></div></div><div>
@@ -1595,7 +1603,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     <button class="folder ghost" data-act="go" data-p="tasks" aria-label="${T('مهمة جديدة', 'New task')}">${ic('plus')}</button></div>
   ${slots.length ? `<h2>${T('جدول اليوم', 'Today’s schedule')}</h2><div class="stack">${slots.map(x => `<div class="item"><span class="ico" ${col(x.s)}>${TAGS[x.s]}</span><div class="grow"><b>${NAMES[x.s]}</b><small>${x.time} · ${x.min} ${T('دقيقة', 'min')}</small></div><button class="btn soft" data-act="startFor" data-s="${x.s}" data-min="${x.min}">${T('ابدأ', 'Start')}</button></div>`).join('')}</div>` : ''}
   <h2>${T('مراجعات اليوم', 'Today’s reviews')} ${d.length > 4 ? '<button class="link" data-act="go" data-p="review">' + T('عرض الكل', 'View all') + ' (' + d.length + ')</button>' : ''}</h2>
-  <div class="stack">${d.slice(0, 4).map(dueRow).join('') || empty(T('ما عندك مراجعات مستحقة', 'No reviews due'), T('سجّل حضور محاضرة من صفحة المادة، والموقع بيذكرك تراجعها', 'Mark a lecture as attended and you will be reminded to review it'))}</div>
+  <div class="stack">${d.slice(0, 4).map(dueRow).join('') || empty(T('لا توجد مراجعات مستحقة', 'No reviews due'), T('سجّل حضورك في محاضرة من صفحة المادة، وسيذكّرك التطبيق بمراجعتها.', 'Mark a lecture as attended and you will be reminded to review it'))}</div>
   </div>
   <div class="panel">
     <button class="drop" data-act="go" data-p="focus">${ic('clock')}${S.timer ? `<b class="clock" data-clock>${clock()}</b><small>${NAMES[S.timer.s]}</small>` : `<b>${T('ابدأ جلسة تركيز', 'Start a focus session')}</b><small>${studyTime(weekMin())} ${T('في آخر 7 أيام', 'in the last 7 days')}</small>`}</button>
@@ -1603,7 +1611,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       <p><small>${t.revs} ${T('من', 'of')} ${t.total * 3} ${T('مراجعة', 'reviews')}</small></p>${bar(p)}</div>
     <div class="box"><b>🔥 ${k.n} ${T('يوم متواصل', 'day streak')}</b><p><small>${T('أطول سلسلة', 'Longest streak')}: ${k.best}</small></p>
       <div class="days14">${Array.from({ length: 14 }, (_, i) => { const x = add(today(), i - 13); return `<span class="${set.has(x) ? 'y' : ''} ${i === 13 ? 't' : ''}" title="${fmt(x)}">${parse(x).getDate()}</span>` }).join('')}</div></div>
-    <div class="box stack"><b>${T('الامتحانات القادمة', 'Upcoming exams')}</b>${upcoming().slice(0, 3).map(examChip).join('') || '<small>' + T('ما في امتحانات مسجلة', 'No exams added') + '</small>'}
+    <div class="box stack"><b>${T('الامتحانات القادمة', 'Upcoming exams')}</b>${upcoming().slice(0, 3).map(examChip).join('') || '<small>' + T('لا توجد امتحانات مسجلة', 'No exams added') + '</small>'}
       <button class="btn soft" data-act="go" data-p="exams">${ic('plus')}${T('أضف امتحان', 'Add exam')}</button></div>
   </div></div>`;
     };
@@ -1628,20 +1636,20 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       <label>${T('اسم المحاضرة', 'Lecture title')}<input class="field" data-lf="title" data-li="${li}" value="${esc(l.title)}" maxlength="200"></label>
       <label>${T('رابط المحاضرة أو الملف', 'Lecture or file link')}<input class="field" type="url" dir="ltr" data-lf="link" data-li="${li}" value="${esc(l.link)}" placeholder="https://"></label>
       <label>${T('ملاحظات المحاضرة', 'Lecture notes')}<textarea class="field" data-lf="note" data-li="${li}">${esc(l.note)}</textarea></label>
-      <label>${T('أسئلة محتاجة مراجعة', 'Questions to revisit')}<textarea class="field" data-lf="q" data-li="${li}">${esc(l.q)}</textarea></label></div>
+      <label>${T('أسئلة تحتاج إلى مراجعة', 'Questions to revisit')}<textarea class="field" data-lf="q" data-li="${li}">${esc(l.q)}</textarea></label></div>
       <p style="margin-top:8px"><button class="btn soft" data-act="openLink" data-li="${li}">${T('افتح الرابط', 'Open link')}</button></p></td></tr>` : ''}`).join('')}
   </tbody></table>
   <p style="margin-top:12px"><button class="btn soft" data-act="addLec">${ic('plus')}${T('محاضرة', 'Lecture')}</button> ${s.lecs.length > 1 ? '<button class="btn soft" data-act="delLec">' + T('احذف الأخيرة', 'Remove last') + '</button>' : ''}</p></div>
-  <h2>${T('لابات المادة', 'Subject labs')}</h2>${labForm(i)}<div class="stack">${labs.map(labRow).join('') || empty(T('ما في لابات للمادة دي', 'No labs for this subject'), T('أضف أول لاب من الحقول الفوق', 'Add the first one with the fields above'))}</div>
-  <h2>${T('ملاحظات المادة', 'Subject notes')}<button class="link" data-act="newNote" data-s="${i}">${T('＋ ملاحظة جديدة', '＋ New note')}</button></h2><div class="cols">${notes.map(noteCard).join('') || empty(T('ما في ملاحظات', 'No notes yet'), T('أضف أول ملاحظة للمادة', 'Add the first note for this subject'))}</div>`;
+  <h2>${T('لابات المادة', 'Subject labs')}</h2>${labForm(i)}<div class="stack">${labs.map(labRow).join('') || empty(T('لا توجد مختبرات لهذه المادة', 'No labs for this subject'), T('أضف أول مختبر باستخدام الحقول أعلاه', 'Add the first one with the fields above'))}</div>
+  <h2>${T('ملاحظات المادة', 'Subject notes')}<button class="link" data-act="newNote" data-s="${i}">${T('＋ ملاحظة جديدة', '＋ New note')}</button></h2><div class="cols">${notes.map(noteCard).join('') || empty(T('لا توجد ملاحظات', 'No notes yet'), T('أضف أول ملاحظة للمادة', 'Add the first note for this subject'))}</div>`;
     };
-    V.review = () => { const d = dues(); return `<h2>${T('المراجعة المتباعدة', 'Spaced repetition')} <span class="pill">${d.length} ${T('مستحقة', 'due')}</span></h2>${d.length ? `<p style="margin-bottom:12px"><button class="btn" data-act="revAll">${ic('check')}${T('أشّر الكل', 'Mark all done')}</button></p>` : ''}<div class="stack">${d.map(dueRow).join('') || empty(T('خلصت كل المستحق', 'All caught up'), T('المراجعة الجاية بتظهر هنا في موعدها', 'The next review will appear here when it is due'))}</div>` };
+    V.review = () => { const d = dues(); return `<h2>${T('المراجعة المتباعدة', 'Spaced repetition')} <span class="pill">${d.length} ${T('مستحقة', 'due')}</span></h2>${d.length ? `<p style="margin-bottom:12px"><button class="btn" data-act="revAll">${ic('check')}${T('حدّد الكل كمكتمل', 'Mark all as complete')}</button></p>` : ''}<div class="stack">${d.map(dueRow).join('') || empty(T('أكملت جميع المراجعات المستحقة', 'All caught up'), T('المراجعة الجاية بتظهر هنا في موعدها', 'The next review will appear here when it is due'))}</div>` };
     V.labs = () => {
       const list = S.labs.filter(l => labFilter === 'all' || l.s === +labFilter).sort((a, b) => (a.st === 'done') - (b.st === 'done') || (a.due || '9999').localeCompare(b.due || '9999'));
       const done = list.filter(l => l.st === 'done').length;
       return `<h2>${PAGEN[3]} <span class="pill">${done} / ${list.length} ${T('اتسلّمت', 'submitted')}</span></h2>${labForm()}
   <div class="chips"><button class="${labFilter === 'all' ? 'on' : ''}" data-act="labFilter" data-f="all">${T('الكل', 'All')}</button>${[...new Set(S.labs.map(l => l.s))].sort().map(i => `<button class="${labFilter === String(i) ? 'on' : ''}" data-act="labFilter" data-f="${i}">${NAMES[i]}</button>`).join('')}</div>
-  <div class="stack">${list.map(labRow).join('') || empty(T('ما أضفت لابات لسه', 'No labs yet'), T('اختار المادة واكتب اسم اللاب', 'Pick a subject and type the lab name'))}</div>`;
+  <div class="stack">${list.map(labRow).join('') || empty(T('لم تضف مختبرات بعد', 'No labs yet'), T('اختار المادة واكتب اسم اللاب', 'Pick a subject and type the lab name'))}</div>`;
     };
     V.schedule = () => `<h2>${T('جدول المذاكرة الأسبوعي', 'Weekly study schedule')}</h2>
 <form class="form" data-form="slot"><select class="field" name="day">${DAYS.map((d, i) => `<option value="${i}" ${i === todayIdx() ? 'selected' : ''}>${d}</option>`).join('')}</select>
@@ -1746,7 +1754,6 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       $('#meName').textContent = T('أشرف', 'Ashraf'); $('#meSub').textContent = T('تقنية المعلومات · المستوى الثالث', 'IT · Third level');
       $('#ava').setAttribute('aria-label', T('غيّر الصورة', 'Change photo')); $('#q').placeholder = T('ابحث في المواد والمهام واللابات والملاحظات', 'Search subjects, tasks, labs and notes');
       $('#q').setAttribute('aria-label', T('بحث سريع', 'Quick search')); $('#results').setAttribute('aria-label', T('نتائج البحث', 'Search results'));
-      $('#langBtn').textContent = T('English', 'العربية');
       const badge = { review: dues().length, tasks: S.tasks.filter(t => !t.done).length, labs: S.labs.filter(t => t.st !== 'done').length };
       const cur = page === 'subject' ? 'subjects' : page === 'prep' ? 'exams' : page;
       const btn = p => `<button class="${cur === p[0] ? 'on' : ''} ${['home', 'subjects', 'review', 'focus'].includes(p[0]) ? 'tab' : ''}" data-act="go" data-p="${p[0]}" ${cur === p[0] ? 'aria-current="page"' : ''}>${ic(p[2])}<span>${p[1]}</span>${badge[p[0]] ? `<span class="badge">${badge[p[0]]}</span>` : ''}</button>`;
@@ -1774,8 +1781,8 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       const t = S.timer; if (!t) return;
       window.studyOSCancelTimerNotification?.(); const m = Math.round(sec / 60), isBreak = t.total === 300;
       window.studyOSRoomSessionFinished?.(t, m);
-      S.timer = null; document.title = 'StudyOS';
-      if (m >= 1 && !isBreak) { S.sessions.push({ d: today(), s: t.s, m }); active(); commit(T('اتسجلت ' + m + ' دقيقة', m + ' min logged')) } else commit(isBreak ? T('انتهت الاستراحة', 'Break is over') : T('أقل من دقيقة، ما اتسجلت', 'Under a minute, not logged'))
+      S.timer = null; document.title = 'Madar';
+      if (m >= 1 && !isBreak) { S.sessions.push({ d: today(), s: t.s, m }); active(); commit(); window.studyOSMotivationToast?.('session', T('سُجّلت ' + m + ' دقيقة', m + ' min logged')) } else commit(isBreak ? T('انتهت الاستراحة', 'Break is over') : T('لم تُسجّل الجلسة لأنها أقل من دقيقة', 'The session was under one minute and was not logged'))
     }
     let alarmContext = null;
     function primeAlarm() {
@@ -1798,13 +1805,13 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     window.studyOSPrimeAudio = primeAlarm;
     function timerBackgroundNotice(t) {
       if (!t?.end) return;
-      if (S.prefs?.notifications && 'Notification' in window && Notification.permission === 'granted') window.studyOSScheduleTimerNotification?.(t.end, T('انتهى وقت المذاكرة', 'Study time is over'), T('ارجع إلى StudyOS لتسجيل الجلسة', 'Return to StudyOS to log the session'), '#focus');
+      if (S.prefs?.notifications && 'Notification' in window && Notification.permission === 'granted') window.studyOSScheduleTimerNotification?.(t.end, T('انتهى وقت المذاكرة', 'Study time is over'), T('عُد إلى مدار لتسجيل الجلسة', 'Return to Madar to log the session'), '#focus');
     }
     function startTimer(s, min) { S.last = s; S.timer = { s, total: min * 60, left: min * 60, end: Date.now() + min * 60000 }; timerBackgroundNotice(S.timer); commit() }
     setInterval(() => {
       const t = S.timer; if (!t || !t.end) return;
       if (left() <= 0) { beep(); finish(t.total); return }
-      document.querySelectorAll('[data-clock]').forEach(e => e.textContent = clock()); document.title = clock() + ' · StudyOS';
+      document.querySelectorAll('[data-clock]').forEach(e => e.textContent = clock()); document.title = clock() + ' · Madar';
     }, 500);
 
     /* ---------- actions ---------- */
@@ -1825,7 +1832,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       avatar: () => $('#imgFile').click(),
       att: d => {
         const l = S.subs[subject].lecs[+d.li];
-        if (l.att) { if (l.r.some(Boolean) && !confirm(T('إلغاء الحضور بيمسح مراجعات المحاضرة دي. متأكد؟', 'Removing attendance clears this lecture’s reviews. Continue?'))) return; l.att = null; l.r = [null, null, null] } else { l.att = today(); active() } commit()
+        if (l.att) { if (l.r.some(Boolean) && !confirm(T('سيؤدي إلغاء تسجيل الحضور إلى حذف مراجعات هذه المحاضرة. هل تريد المتابعة؟', 'Removing attendance clears this lecture’s reviews. Continue?'))) return; l.att = null; l.r = [null, null, null] } else { l.att = today(); active() } commit()
       },
       rev: d => { const l = S.subs[+d.si].lecs[+d.li]; if (!l.att) return; const k = +d.k; if (l.r[k]) l.r[k] = null; else { l.r[k] = today(); active() } commit(l.r[k] ? T('تمت المراجعة', 'Reviewed') : '') },
       und: d => { const l = S.subs[subject].lecs[+d.li]; l.und = l.und === +d.n ? +d.n - 1 : +d.n; commit() },
@@ -1833,18 +1840,18 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       addLec: () => { const l = S.subs[subject].lecs; if (l.length < 40) l.push(lec()); commit() },
       delLec: () => { const l = S.subs[subject].lecs, x = l[l.length - 1]; if ((x.att || x.und || x.title || x.link || x.note || x.q || x.st !== 'new') && !confirm(T('المحاضرة الأخيرة فيها بيانات. تحذفها؟', 'The last lecture has data. Delete it?'))) return; l.pop(); S.notes.forEach(n => { if (n.s === subject && n.li === l.length) n.li = null }); openLec = null; commit() },
       taskDone: d => { const t = S.tasks.find(x => x.id === +d.id); t.done = !t.done; if (t.done) active(); commit() },
-      taskEdit: d => { const t = S.tasks.find(x => x.id === +d.id), v = prompt(T('تعديل المهمة', 'Edit task'), t.text); if (v && v.trim()) { t.text = v.trim(); commit(T('اتعدلت', 'Updated')) } },
-      del: d => { if (!confirm(T('متأكد من الحذف؟', 'Delete this?'))) return; S[d.list] = S[d.list].filter(x => x.id !== +d.id); commit(T('اتحذف', 'Deleted')) },
+      taskEdit: d => { const t = S.tasks.find(x => x.id === +d.id), v = prompt(T('تعديل المهمة', 'Edit task'), t.text); if (v && v.trim()) { t.text = v.trim(); commit(T('تم التحديث', 'Updated')) } },
+      del: d => { if (!confirm(T('هل تريد حذف هذا العنصر؟', 'Delete this?'))) return; S[d.list] = S[d.list].filter(x => x.id !== +d.id); commit(T('تم الحذف', 'Deleted')) },
       taskFilter: d => { taskFilter = d.f; render() }, labFilter: d => { labFilter = d.f; render() }, chart: d => { chartMode = d.m; render() },
       preset: d => { pick.min = +d.n; render() },
       start: () => { window.studyOSPrimeAudio?.(); const n = Math.floor(num($('#customMinutes')?.value, 1, 720, pick.min)); pick.min = n; startTimer(pick.s, n); },
       startFor: d => { if (S.timer) { toast(T('في جلسة شغالة', 'A session is already running')); go('focus'); return } window.studyOSPrimeAudio?.(); pick = { s: +d.s, min: +d.min }; startTimer(pick.s, pick.min); go('focus') },
-      pause: () => { const t = S.timer; if (t.end) { t.left = left(); t.end = null; window.studyOSCancelTimerNotification?.(); document.title = T('مؤقت متوقف · StudyOS', 'Paused · StudyOS'); } else { t.end = Date.now() + t.left * 1000; window.studyOSPrimeAudio?.(); timerBackgroundNotice(t); } commit() },
+      pause: () => { const t = S.timer; if (t.end) { t.left = left(); t.end = null; window.studyOSCancelTimerNotification?.(); document.title = T('المؤقت متوقف · مدار', 'Paused · Madar'); } else { t.end = Date.now() + t.left * 1000; window.studyOSPrimeAudio?.(); timerBackgroundNotice(t); } commit() },
       stop: () => finish(S.timer.total - left()),
-      cancel: () => { window.studyOSCancelTimerNotification?.(); S.timer = null; document.title = 'StudyOS'; commit() },
+      cancel: () => { window.studyOSCancelTimerNotification?.(); S.timer = null; document.title = 'Madar'; commit() },
       export: () => { S.backup = today(); save(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' })); a.download = 'studyos-backup-' + today() + '.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); render() },
       import: () => $('#jsonFile').click(),
-      reset: () => { if (confirm(T('كل بياناتك هتتمسح. متأكد؟', 'All your data will be erased. Continue?'))) { const g = S.lang; S = fresh(); S.lang = g; commit(T('اتمسح كل شي', 'Everything erased')) } },
+      reset: () => { if (confirm(T('سيتم حذف جميع بياناتك. هل تريد المتابعة؟', 'All your data will be erased. Continue?'))) { const g = S.lang; S = fresh(); S.lang = g; commit(T('تم حذف جميع البيانات.', 'All data was erased')) } },
       result: d => { if (d.p === 'subject') { subject = +d.s; openLec = d.li === '' ? null : +d.li } go(d.p) }
     };
     document.addEventListener('click', e => {
@@ -1862,7 +1869,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
     document.addEventListener('change', e => {
       const el = e.target, k = el.dataset.change; if (!k) return;
       if (k === 'weight') { S.subs[subject].w = +el.value; commit() }
-      if (k === 'attDate') { const l = S.subs[subject].lecs[+el.dataset.li]; if (isDate(el.value) && el.value <= today()) { l.att = el.value; commit(T('اتعدل التاريخ', 'Date updated')) } else render() }
+      if (k === 'attDate') { const l = S.subs[subject].lecs[+el.dataset.li]; if (isDate(el.value) && el.value <= today()) { l.att = el.value; commit(T('تم تحديث التاريخ', 'Date updated')) } else render() }
       if (k === 'labSt') { const t = S.labs.find(x => x.id === +el.dataset.id); t.st = el.value; t.doneAt = t.st === 'done' ? today() : null; if (t.doneAt) active(); commit() }
       if (k === 'pickS') pick.s = +el.value;
       if (k === 'lecSt') { const l = S.subs[subject].lecs[+el.dataset.li]; l.st = el.value; if (l.st === 'done') active(); commit() }
@@ -1886,7 +1893,7 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       }
       else if (k === 'slot') S.slots.push({ id: uid(), s: +f.s, day: +f.day, time: f.time, min: +f.min });
       else return;
-      commit(T('اتضاف', 'Added'));
+      commit(T('تمت الإضافة', 'Added'));
     });
     $('#q').addEventListener('input', e => {
       const q = e.target.value.trim().toLowerCase(), box = $('#results'); if (!q) { box.hidden = true; return }
@@ -1910,8 +1917,8 @@ ${fixed === undefined ? `<select class="field" name="s">${subOpts()}</select>` :
       const file = e.target.files[0]; e.target.value = ''; if (!file) return;
       try {
         const o = JSON.parse(await file.text()); if (o.v !== 1 || !Array.isArray(o.subs)) throw 0;
-        if (confirm(T('الاستيراد هيستبدل بياناتك الحالية. تواصل؟', 'Importing replaces your current data. Continue?'))) { S = clean(o); commit(T('تم الاستيراد', 'Imported')) }
-      } catch (err) { toast(T('الملف ده ما نسخة احتياطية من StudyOS', 'That file is not a StudyOS backup')) }
+        if (confirm(T('سيؤدي الاستيراد إلى استبدال بياناتك الحالية. هل تريد المتابعة؟', 'Importing replaces your current data. Continue?'))) { S = clean(o); commit(T('تم الاستيراد', 'Imported')) }
+      } catch (err) { toast(T('هذا الملف ليس نسخة احتياطية من مدار.', 'This file is not a Madar backup.')) }
     });
     /* redraw when the date changes while the tab stays open */
     let seen = today(); document.addEventListener('visibilitychange', () => {
