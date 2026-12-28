@@ -1,0 +1,108 @@
+/* Madar interactions — additive styles; load after studyos-theme.css. */
+.madar-visually-hidden {
+  position: fixed !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0 0 0 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Keep long lists pleasant on touch devices without hijacking page scrolling. */
+.scroll,
+.stack,
+.cols,
+.week,
+.results {
+  overscroll-behavior: contain;
+}
+
+/* Theme changes remain an app-level state change; this only softens the transition. */
+html.madar-theme-transition,
+html.madar-theme-transition body,
+html.madar-theme-transition .shell,
+html.madar-theme-transition .side,
+html.madar-theme-transition main,
+html.madar-theme-transition .card,
+html.madar-theme-transition .item,
+html.madar-theme-transition .form,
+html.madar-theme-transition .field,
+html.madar-theme-transition .panel,
+html.madar-theme-transition .folder,
+html.madar-theme-transition .tile {
+  transition: background-color .36s ease, color .36s ease, border-color .36s ease, box-shadow .36s ease;
+}
+
+/* The values already rendered by Madar provide the source of truth for the animation. */
+.madar-progress-enter {
+  opacity: .72;
+  transform-origin: right center;
+  transform: scaleX(.12);
+}
+
+.madar-progress-enter.madar-progress-ready {
+  opacity: 1;
+  transform: scaleX(1);
+  transition: transform .48s cubic-bezier(.2,.8,.2,1), opacity .24s ease;
+}
+
+/* Keep the completed visual state after the entrance transition ends. */
+.madar-progress-enter.madar-progress-ready {
+  animation: none;
+}
+
+[dir="ltr"] .madar-progress-enter { transform-origin: left center; }
+
+/* Inline feedback is visible but does not move the form or obscure controls. */
+.madar-field-valid { border-color: color-mix(in srgb, var(--ok) 62%, var(--line)) !important; }
+.madar-field-invalid { border-color: var(--bad) !important; }
+.madar-field-message {
+  display: block;
+  grid-column: 1 / -1;
+  color: var(--ok);
+  font-size: 11px;
+  line-height: 1.35;
+  margin-top: -4px;
+}
+.madar-field-message.is-error { color: var(--bad); }
+
+/* Empty states enter with a calm lift rather than a distracting loop. */
+.madar-interactions-ready .empty {
+  animation: madar-empty-in .32s ease both;
+}
+@keyframes madar-empty-in {
+  from { opacity: .35; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.madar-theme-transition,
+  html.madar-theme-transition body,
+  html.madar-theme-transition .shell,
+  html.madar-theme-transition .side,
+  html.madar-theme-transition main,
+  html.madar-theme-transition .card,
+  html.madar-theme-transition .item,
+  html.madar-theme-transition .form,
+  html.madar-theme-transition .field,
+  html.madar-theme-transition .panel,
+  html.madar-theme-transition .folder,
+  html.madar-theme-transition .tile {
+    transition: none !important;
+  }
+  .madar-progress-enter,
+  .madar-progress-enter.madar-progress-ready,
+  .madar-interactions-ready .empty {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+@media (max-width: 860px) {
+  .madar-field-message { font-size: 10px; }
+}

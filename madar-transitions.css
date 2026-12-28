@@ -1,0 +1,75 @@
+/* Madar transition layer. Link after studyos-theme.css and before madar-transitions.js. */
+
+/* Existing app preference and OS preference both disable every effect. */
+@media (prefers-reduced-motion: reduce) {
+  .madar-stagger > *,
+  .layer > *,
+  .room-dialog {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+html.no-motion .madar-stagger > *,
+html.no-motion .layer > *,
+html.no-motion .room-dialog {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* A small, content-only cascade for route changes. Interactive controls are not animated. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.no-motion) .madar-stagger > .card,
+  html:not(.no-motion) .madar-stagger > .item,
+  html:not(.no-motion) .madar-stagger > .folder,
+  html:not(.no-motion) .madar-stagger > .day,
+  html:not(.no-motion) .madar-stagger > .panel,
+  html:not(.no-motion) .madar-stagger > .settings-section,
+  html:not(.no-motion) .madar-stagger > .rm-hero,
+  html:not(.no-motion) .madar-stagger > .rm-layout,
+  html:not(.no-motion) .madar-stagger .rm-panel {
+    animation: madar-stagger-in 260ms cubic-bezier(.2,.72,.25,1) both;
+  }
+
+  html:not(.no-motion) .madar-stagger > .card:nth-child(1),
+  html:not(.no-motion) .madar-stagger > .item:nth-child(1),
+  html:not(.no-motion) .madar-stagger > .folder:nth-child(1),
+  html:not(.no-motion) .madar-stagger > .day:nth-child(1),
+  html:not(.no-motion) .madar-stagger > .panel:nth-child(1),
+  html:not(.no-motion) .madar-stagger > .settings-section:nth-child(1),
+  html:not(.no-motion) .madar-stagger .rm-panel:nth-child(1) { animation-delay: 25ms; }
+
+  html:not(.no-motion) .madar-stagger > .card:nth-child(2),
+  html:not(.no-motion) .madar-stagger > .item:nth-child(2),
+  html:not(.no-motion) .madar-stagger > .folder:nth-child(2),
+  html:not(.no-motion) .madar-stagger > .day:nth-child(2),
+  html:not(.no-motion) .madar-stagger > .panel:nth-child(2),
+  html:not(.no-motion) .madar-stagger > .settings-section:nth-child(2),
+  html:not(.no-motion) .madar-stagger .rm-panel:nth-child(2) { animation-delay: 55ms; }
+
+  html:not(.no-motion) .madar-stagger > .card:nth-child(n+3),
+  html:not(.no-motion) .madar-stagger > .item:nth-child(n+3),
+  html:not(.no-motion) .madar-stagger > .folder:nth-child(n+3),
+  html:not(.no-motion) .madar-stagger > .day:nth-child(n+3),
+  html:not(.no-motion) .madar-stagger > .panel:nth-child(n+3),
+  html:not(.no-motion) .madar-stagger > .settings-section:nth-child(n+3),
+  html:not(.no-motion) .madar-stagger .rm-panel:nth-child(n+3) { animation-delay: 85ms; }
+}
+
+/* Existing modal/sheet surfaces rise; no new overlay or event handling is introduced. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.no-motion) .layer > *,
+  html:not(.no-motion) .room-dialog {
+    animation: madar-sheet-rise 220ms cubic-bezier(.2,.72,.25,1) both;
+  }
+}
+
+@keyframes madar-stagger-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes madar-sheet-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}

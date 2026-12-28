@@ -107,15 +107,15 @@ with sync_playwright() as p:
     page.wait_for_function("window.studyOSSWRegistrationPromise && navigator.serviceWorker.getRegistration().then(r => !!r && !!r.active)", timeout=10000)
     sw = page.evaluate("""async () => {
       const names = await caches.keys();
-      const cache = await caches.open('studyos-v14');
+      const cache = await caches.open('studyos-v15');
       const theme = await cache.match(new URL('studyos-theme.css', location.href).href);
       const legalCached = await Promise.all(['privacy.html', 'terms.html', 'data-deletion.html'].map(path =>
         cache.match(new URL(path, location.href).href).then(response => !!response)));
       return {names, themeCached: !!theme, legalCached};
     }""")
-    assert 'studyos-v14' in sw['names'] and sw['themeCached'] and all(sw['legalCached']), sw
+    assert 'studyos-v15' in sw['names'] and sw['themeCached'] and all(sw['legalCached']), sw
     page.set_viewport_size({'width': 1440, 'height': 900})
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'), 'desktop page overflow'
     assert not errors, errors
-    print('PASS: mobile and desktop layouts; saved palette and motivation; legal links and cached pages; settings-only language toggle; timer restore and pause/resume/cancel; reminder delivery and deduplication; Service Worker v14 theme cache')
+    print('PASS: mobile and desktop layouts; saved palette and motivation; legal links and cached pages; settings-only language toggle; timer restore and pause/resume/cancel; reminder delivery and deduplication; Service Worker v15 theme cache')
     browser.close()
