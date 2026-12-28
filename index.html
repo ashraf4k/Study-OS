@@ -1134,6 +1134,11 @@
         grid-template-columns: repeat(5, minmax(0, 1fr))
       }
 
+      /* The brand is hidden against the mobile bar, but still occupied the first grid cell. */
+      .side .brand {
+        display: none
+      }
+
       .me,
       .nav .grp,
       .side:not(.open) .nav button:not(.tab) {
