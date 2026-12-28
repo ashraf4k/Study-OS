@@ -50,7 +50,7 @@
     .side:not(.open) #nav,.side:not(.open) #foot,.side:not(.open) #moreBtn{position:relative;z-index:1}
     .side:not(.open) [data-p=home]{order:1}.side:not(.open) [data-p=subjects]{order:2}.side:not(.open) [data-p=focus]{order:3}
     .side:not(.open) [data-p=review]{order:4}.side:not(.open) .more{order:5}
-    .mobile-nav-indicator{display:block;position:absolute;z-index:0;top:-12px;left:0;width:44px;height:44px;border-radius:50%;background:var(--blue);box-shadow:0 5px 16px color-mix(in srgb,var(--blue) 32%,transparent);pointer-events:none;opacity:0;transform:translate3d(var(--nav-indicator-x,-60px),0,0);transition:transform .34s cubic-bezier(.22,.75,.2,1),opacity .12s ease}
+    .mobile-nav-indicator{display:block;position:absolute;z-index:0;top:0;left:0;width:44px;height:44px;border-radius:50%;background:var(--blue);box-shadow:0 5px 16px color-mix(in srgb,var(--blue) 32%,transparent);pointer-events:none;opacity:0;transform:translate3d(var(--nav-indicator-x,-60px),var(--nav-indicator-y,-60px),0);transition:transform .34s cubic-bezier(.22,.75,.2,1),opacity .12s ease}
     .side.open .mobile-nav-indicator{opacity:0!important;transition:none}
     .side.open{bottom:0}.side.open .more{align-items:center}
     .toast{bottom:110px}main{padding:12px 14px}.tile{min-height:120px}
@@ -175,8 +175,10 @@
     if (!matchMedia('(max-width: 860px)').matches || side.classList.contains('open')) { marker.style.opacity = '0'; return; }
     const target = side.querySelector('#nav button.on.tab') || side.querySelector('#moreBtn.on');
     if (!target) { marker.style.opacity = '0'; return; }
-    const sideRect = side.getBoundingClientRect(), targetRect = target.getBoundingClientRect();
-    marker.style.setProperty('--nav-indicator-x', `${targetRect.left + targetRect.width / 2 - sideRect.left - marker.offsetWidth / 2}px`);
+    const icon = target.querySelector('svg.i') || target;
+    const sideRect = side.getBoundingClientRect(), iconRect = icon.getBoundingClientRect();
+    marker.style.setProperty('--nav-indicator-x', `${iconRect.left + iconRect.width / 2 - sideRect.left - marker.offsetWidth / 2}px`);
+    marker.style.setProperty('--nav-indicator-y', `${iconRect.top + iconRect.height / 2 - sideRect.top - marker.offsetHeight / 2}px`);
     marker.style.opacity = '1';
   }
   window.studyOSUpdateNavIndicator = updateMobileNavIndicator;
